@@ -39,14 +39,15 @@ const RATING = /^(\d+(\.\d+)?(a|mm|kw|uf|hp)|\d{3,})$/;
 export const ratings = (tokens: Iterable<string>) => new Set([...tokens].filter((t) => RATING.test(t)));
 
 export function levenshtein(a: string, b: string): number {
-  a = String(a).slice(0, MAX_WORD);
-  b = String(b).slice(0, MAX_WORD);
   if (a === b) return 0;
-  const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
+  // Loop bounds are plain numbers capped at MAX_WORD, never a length taken from the input.
+  const n = Math.min(String(a).length, MAX_WORD);
+  const m = Math.min(String(b).length, MAX_WORD);
+  const prev = Array.from({ length: m + 1 }, (_, i) => i);
+  for (let i = 1; i <= n; i++) {
     let diag = prev[0];
     prev[0] = i;
-    for (let j = 1; j <= b.length; j++) {
+    for (let j = 1; j <= m; j++) {
       const tmp = prev[j];
       prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
       diag = tmp;
