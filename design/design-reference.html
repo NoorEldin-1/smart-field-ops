@@ -40,7 +40,7 @@ button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--ai);outline-offset:2px;border-radius:8px}
 .code{font-family:var(--mono);font-size:12px;direction:ltr;unicode-bidi:isolate}
 
-.app{max-width:1440px;margin:0 auto;background:var(--frame);border-radius:var(--r-xl);padding:18px 26px 34px;box-shadow:0 30px 60px -30px rgba(20,30,20,.35)}
+.app{width:100%;margin:0 auto;background:var(--frame);border-radius:var(--r-xl);padding:18px 26px 34px;box-shadow:0 30px 60px -30px rgba(20,30,20,.35)}
 
 /* header */
 .top{display:flex;align-items:center;gap:12px 16px;padding:4px 0 18px;flex-wrap:wrap}
@@ -189,6 +189,7 @@ td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
 /* toast */
 .toast{position:fixed;bottom:22px;inset-inline-end:22px;width:380px;background:var(--card);border-radius:18px;border:1px solid var(--line);box-shadow:0 20px 40px -16px rgba(0,0,0,.35);padding:16px;border-inline-start:5px solid var(--crit);z-index:30;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.9,.2,1.1)}
 .toast.on{transform:none}
+body.is-public .toast{display:none}
 
 /* copilot */
 .copilot{visibility:hidden;position:fixed;top:14px;bottom:14px;inset-inline-end:14px;width:420px;background:var(--card);border-radius:var(--r-xl);z-index:25;box-shadow:0 30px 60px -20px rgba(0,0,0,.35);display:flex;flex-direction:column;transform:translateX(120%);transition:transform .35s}
@@ -208,6 +209,110 @@ html[dir=rtl] .copilot{transform:translateX(-120%)}
 
 @media (max-width:1100px){.g4{grid-template-columns:1fr 1fr}.g-7-5,.g3{grid-template-columns:1fr}.brief{position:relative;inset:auto;width:auto;margin:12px}.gauge{display:none}}
 @media (max-width:700px){body{padding:8px}.app{padding:12px}.g4,.g2{grid-template-columns:1fr}.kv{grid-template-columns:1fr 1fr}.steps{grid-template-columns:repeat(3,1fr)}.nav{order:3;width:100%}.top{flex-wrap:wrap}.phone{width:100%}.hero{min-height:620px}}
+
+/* ---------- custom form controls ---------- */
+input,textarea{font:inherit;color:inherit}
+::placeholder{color:#9AA196;opacity:1}
+.field{transition:border-color .15s,box-shadow .15s,background .15s;display:block}
+.field input,.field textarea{display:block;border:0;background:none;width:100%;outline:0;padding:3px 0 1px;font-size:14px;resize:none}
+.field:focus-within{border-color:var(--ai);background:#fff;box-shadow:0 0 0 3px rgba(45,107,103,.14)}
+.bare{border:0;flex:1;background:none;outline:0}
+.search{display:flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);min-width:260px}
+.search input{border:0;outline:0;background:none;flex:1;color:var(--ink)}
+.search:focus-within{border-color:var(--ai);box-shadow:0 0 0 3px rgba(45,107,103,.14)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;border:1.5px solid #A3AA9F;border-radius:6px;background:#fff;display:inline-grid;place-items:center;cursor:pointer;flex:none;transition:background .15s,border-color .15s}
+input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}
+input[type=checkbox]:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.check-row{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:13px}
+.dd{position:relative;display:inline-block}
+.dd-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:start;font-size:14px;padding:3px 0 1px}
+.dd-pill>.dd-btn{padding:7px 12px 7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:13px;min-width:150px}
+.field .dd{display:block}
+.dd .chev{flex:none;color:var(--muted);transition:transform .2s}
+.dd.open .chev{transform:rotate(180deg)}
+.dd-menu{position:absolute;top:calc(100% + 8px);inset-inline-start:0;min-width:100%;width:max-content;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -16px rgba(29,35,31,.35);padding:6px;z-index:60;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .15s,transform .15s}
+.field .dd-menu{inset-inline-start:-13px;min-width:calc(100% + 26px)}
+.dd.open .dd-menu{opacity:1;transform:none;pointer-events:auto}
+.dd-menu button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:8px 10px;border-radius:9px;text-align:start;font-size:13px;white-space:nowrap}
+.dd-menu button:hover,.dd-menu button:focus-visible{background:var(--card-2);outline:0}
+.dd-menu button[aria-selected=true]{font-weight:600}
+.dd-menu button[aria-selected=true]::after{content:"✓";color:var(--ai)}
+
+/* ---------- public page ---------- */
+#publicPage{min-height:100vh}
+.pub{width:100%;padding:0 clamp(0px,2vw,24px)}
+.pub-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:4px 0 20px}
+.pub-grid{display:grid;grid-template-columns:minmax(320px,5fr) minmax(0,7fr);gap:22px;align-items:start}
+.pub-side{position:sticky;top:20px;display:grid;gap:14px}
+.pub-site{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--shadow)}
+.pub-scene{height:240px;background:linear-gradient(180deg,#EEF0E9,#E1E5DA)}
+.pub-scene svg{width:100%;height:100%}
+.pub-site-b{padding:18px 20px 20px}
+.pub-steps{list-style:none;padding:0;margin-top:12px;display:grid;gap:14px;counter-reset:s}
+.pub-steps li{display:grid;grid-template-columns:28px 1fr;gap:2px 12px;counter-increment:s;font-size:13px}
+.pub-steps li::before{content:counter(s);grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--ai-bg);color:var(--ai);display:grid;place-items:center;font-weight:600;font-size:12px}
+.pub-steps span{color:var(--muted)}
+.pub-emerg{border-radius:var(--r-lg);background:var(--crit-bg);border:1px solid #EBC9BF;padding:14px 18px;display:grid;gap:2px;font-size:13px;color:var(--crit)}
+.pub-emerg span{color:var(--ink-2)}
+.pub-main{display:grid;gap:14px}
+.pub-main>div{display:grid;gap:14px}
+.pub-head{background:var(--ink);color:#fff;border-radius:var(--r-xl);padding:28px 30px}
+.pub-head h1{font-size:34px}
+.pub-head .sub{color:#C9CFC6;margin-top:6px}
+.pub-head .small.muted{color:#9DA59A;margin-top:8px}
+.pub-progress{height:4px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:18px;overflow:hidden}
+.pub-progress i{display:block;height:100%;background:#8FC1B9;border-radius:4px}
+.pub-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px;box-shadow:var(--shadow)}
+.pub-q{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.pub-n{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:600;flex:none;background:var(--card-2)}
+.drop{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;min-height:200px}
+.drop-preview{position:relative;border-radius:16px;overflow:hidden}
+.drop-x{position:absolute;top:10px;inset-inline-end:10px;width:28px;height:28px;border-radius:50%;background:rgba(29,35,31,.7);color:#fff;font-size:12px}
+.drop-ok{position:absolute;bottom:10px;inset-inline-start:10px;background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;color:var(--ok);font-weight:500}
+.drop-actions{display:grid;gap:12px}
+.tile{display:grid;justify-items:start;align-content:center;gap:3px;border:1.5px dashed #BFC5B8;border-radius:16px;padding:16px 18px;background:var(--card-2);text-align:start;transition:border-color .15s,background .15s}
+.tile:hover{border-color:var(--ai);background:var(--ai-bg)}
+.tile svg{color:var(--ai);margin-bottom:4px}
+.tile span{font-size:12px;color:var(--muted)}
+.voice{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:#fff;flex-wrap:wrap}
+.voice-btn{width:46px;height:46px;border-radius:50%;background:var(--crit);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 6px var(--crit-bg);flex:none}
+.voice-mid{flex:1;min-width:180px}
+.voice-mid .wave{height:26px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:14px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice button{display:grid;gap:2px;text-align:start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:13px}
+.choice button span{color:var(--muted);font-size:12px}
+.choice button[aria-checked=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.choice button:first-child[aria-checked=true]{border-color:var(--crit);box-shadow:inset 0 0 0 1px var(--crit);background:var(--crit-bg)}
+.pub-send{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:6px 4px}
+.done-ic{width:64px;height:64px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:0 auto;font-size:28px}
+@media (max-width:980px){.pub-grid{grid-template-columns:1fr}.pub-side{position:static}.pub-scene{height:180px}.pub-langs,.pub-side .card{display:none}}
+@media (max-width:640px){.drop{grid-template-columns:1fr}.drop-preview{height:200px}.pub-head{padding:22px}.pub-head h1{font-size:26px}.choice{grid-template-columns:1fr}}
+
+/* ---------- custom scrollbars (everywhere) ---------- */
+*{scrollbar-width:thin;scrollbar-color:#A3AB9E transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#A3AB9E;border-radius:999px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#7A8278;background-clip:padding-box;border:2px solid transparent}
+::-webkit-scrollbar-corner{background:transparent}
+html{scrollbar-color:#7F8A7A var(--canvas)}
+.nav{scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
+
+/* ---------- fixes ---------- */
+.field .dd-val{display:inline;font-size:14px;color:var(--ink)}
+.drawer{visibility:hidden}.drawer.on{visibility:visible}
+/* ---------- canvas background: soft light + isometric drafting grid + grain ---------- */
+body{background-color:#A4AE9C;background-image:
+ radial-gradient(1100px 700px at 8% -10%,rgba(236,240,226,.55),transparent 60%),
+ radial-gradient(900px 700px at 105% 15%,rgba(140,170,160,.45),transparent 60%),
+ radial-gradient(1200px 800px at 50% 120%,rgba(120,138,112,.55),transparent 65%),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='32.33' viewBox='0 0 56 32.33'%3E%3Cpath d='M0 0 L56 32.33 M56 0 L0 32.33 M28 0 V32.33' stroke='%23ffffff' stroke-opacity='.10' stroke-width='.7' fill='none'/%3E%3C/svg%3E"),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0 0.12 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+ background-attachment:fixed;background-size:auto,auto,auto,56px 32.33px,160px 160px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at center,transparent 55%,rgba(40,52,40,.18))}
 </style>
 </head>
 <body>
@@ -334,7 +439,7 @@ html[dir=rtl] .copilot{transform:translateX(-120%)}
     <div class="card mt">
       <div class="row between wrap" style="gap:10px">
         <div class="row wrap"><div class="seg" id="fPrio"><button class="on">All</button><button>Critical</button><button>High</button><button>Medium</button><button>Low</button></div><div class="seg"><button class="on">All trades</button><button>Electrical</button><button>HVAC</button><button>Plumbing</button><button>General</button></div><div class="seg"><button class="on">All sources</button><button>People</button><button>Sensors</button></div></div>
-        <label class="row small"><input type="checkbox" checked> Active only</label>
+        <label class="check-row small"><input type="checkbox" checked><span>Active only</span></label>
       </div>
       <div class="list mt" id="ticketList"></div>
     </div>
@@ -350,7 +455,7 @@ html[dir=rtl] .copilot{transform:translateX(-120%)}
   <section class="view" id="v-store">
     <div class="pagehead"><div><h1 data-i="st.t">Storehouse</h1><p class="sub">What to prepare, shelf by shelf. Free stock is what is on the shelf minus what is promised to a job.</p></div><div class="seg"><button class="on">Pick list 3</button><button>Stock levels</button><button>Purchase requests 4</button></div></div>
     <div class="grid g3" id="pickList"></div>
-    <div class="card mt"><div class="card-h"><h2>Stock levels</h2><div class="row"><input class="field" style="padding:7px 12px;background:#fff" placeholder="Search SKU, name or keyword"><span class="tag">36 parts</span><span class="tag warn">5 low</span></div></div>
+    <div class="card mt"><div class="card-h"><h2>Stock levels</h2><div class="row"><label class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Search SKU, name or keyword"></label><span class="tag">36 parts</span><span class="tag warn">5 low</span></div></div>
       <table><thead><tr><th>SKU</th><th>Part</th><th>Category</th><th>On shelf</th><th>Reserved</th><th>Free</th><th>Location</th><th>Active holds</th></tr></thead><tbody id="stockRows"></tbody></table></div>
   </section>
 
@@ -384,7 +489,7 @@ html[dir=rtl] .copilot{transform:translateX(-120%)}
       <div class="card"><div class="small muted">Fleet health</div><div class="bar" style="margin:14px 0 8px;height:8px"><i style="width:10%;background:var(--crit)"></i><i style="width:5%;background:var(--warn)"></i><i style="width:85%;background:var(--ok)"></i></div><div class="small muted">2 critical · 1 watch · 17 normal</div></div>
     </div>
     <div class="waste mt"><b style="color:#8A5E1A">☾ Waste found at night</b><span>💧 <b>10.2 m³</b> of water lost a day</span><span>⚡ <b>200 kWh</b> a night above usual</span><span><b>about 4,850 SAR a month</b></span><span class="small muted" style="margin-inline-start:auto">01:00–04:00 · before VAT</span></div>
-    <div class="row mt wrap"><select class="pill"><option>All sites</option></select><select class="pill"><option>All types</option></select><div class="seg"><button class="on">All 20</button><button>Critical 2</button><button>Watch 1</button><button>Normal 17</button></div></div>
+    <div class="row mt wrap"><div class="dd dd-pill"><button class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="dd-val">All sites</span><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="dd-menu" role="listbox"><button role="option" aria-selected="true">All sites</button></div></div><div class="dd dd-pill"><button class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="dd-val">All types</span><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="dd-menu" role="listbox"><button role="option" aria-selected="true">All types</button></div></div><div class="seg"><button class="on">All 20</button><button>Critical 2</button><button>Watch 1</button><button>Normal 17</button></div></div>
     <div class="grid g4 mt" id="assetGrid"></div>
   </section>
 
@@ -404,7 +509,7 @@ html[dir=rtl] .copilot{transform:translateX(-120%)}
     <div class="grid g2 mt">
       <div class="card"><div class="card-h"><h2>Sensors on this machine</h2><span class="tag">6</span></div><table><tbody id="sensorRows"></tbody></table></div>
       <div class="card" id="limitsCard"><div class="card-h"><h2>Limits · Vibration</h2><span class="tag">mm/s</span></div>
-        <div class="grid g2" style="gap:10px"><label class="field"><span>Warning below</span><input style="border:0;background:none;width:100%" placeholder="No limit"></label><label class="field"><span>Warning above</span><input style="border:0;background:none;width:100%" value="4.5"></label><label class="field"><span>Critical below</span><input style="border:0;background:none;width:100%" placeholder="No limit"></label><label class="field"><span>Critical above</span><input style="border:0;background:none;width:100%" value="7.1"></label></div>
+        <div class="grid g2" style="gap:10px"><label class="field"><span>Warning below</span><input placeholder="No limit"></label><label class="field"><span>Warning above</span><input value="4.5"></label><label class="field"><span>Critical below</span><input placeholder="No limit"></label><label class="field"><span>Critical above</span><input value="7.1"></label></div>
         <p class="small muted mt">This sensor can read 0.00–50.00 mm/s. These are demonstration limits, not the manufacturer's. New values count from the next check, within seconds.</p>
         <div class="row mt"><button class="btn sm">Save limits</button><button class="btn ghost sm">Cancel</button><button class="btn ghost sm" style="margin-inline-start:auto">Back to the defaults</button></div></div>
     </div>
@@ -423,7 +528,7 @@ html[dir=rtl] .copilot{transform:translateX(-120%)}
     <div class="pagehead"><div><h1 data-i="lb.t">Labs</h1><p class="sub">No real machine is connected yet, so the Demo lab plays the building. The detector is never told: it has to find the fault in the readings.</p></div><div class="seg" id="labSeg"><button class="on" data-lab="sensor">Sensor lab</button><button data-lab="demo">Demo lab</button></div></div>
     <div id="lab-sensor">
       <div class="grid" style="grid-template-columns:8fr 4fr">
-        <div class="card" style="padding:0;overflow:hidden"><div class="row between" style="padding:14px 16px"><div class="row"><b>Chiller 1</b><span class="code muted">KDC-CH-01</span><span class="tag solid-crit">Critical</span><span class="tag">ALR-2026-003</span></div><select class="pill"><option>KDC-CH-01 · Chiller 1</option><option>KDC-CRAC-01 · Server-room cooling unit</option></select></div>
+        <div class="card" style="padding:0;overflow:hidden"><div class="row between" style="padding:14px 16px"><div class="row"><b>Chiller 1</b><span class="code muted">KDC-CH-01</span><span class="tag solid-crit">Critical</span><span class="tag">ALR-2026-003</span></div><div class="dd dd-pill"><button class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="dd-val">KDC-CH-01 · Chiller 1</span><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="dd-menu" role="listbox"><button role="option" aria-selected="true">KDC-CH-01 · Chiller 1</button><button role="option" aria-selected="false">KDC-CRAC-01 · Server-room cooling unit</button></div></div></div>
           <div style="position:relative;height:460px;background:linear-gradient(#EEF0E9,#DCE0D5)"><svg id="chillerScene" viewBox="0 0 900 460" style="width:100%;height:100%"></svg><div id="chillerPins"></div><span class="small muted" style="position:absolute;bottom:10px;inset-inline-start:16px">Drag to turn, scroll to zoom, click a sensor to look at it closely.</span></div></div>
         <div class="card"><h2>Wireless vibration sensor</h2><div class="row mt"><div class="big" style="font-size:30px">7.82 <small>mm/s</small></div><span class="tag ok live"><span class="dot"></span>Live</span></div>
           <table class="mt small"><tbody><tr><td class="muted">Measures</td><td>Vibration</td></tr><tr><td class="muted">Mounted</td><td>On the motor casing, held by its magnet</td></tr><tr><td class="muted">Sends</td><td>every 5 s</td></tr><tr><td class="muted">Warning</td><td>above 4.50 mm/s</td></tr><tr><td class="muted">Critical</td><td>above 7.10 mm/s</td></tr></tbody></table>
@@ -461,38 +566,78 @@ html[dir=rtl] .copilot{transform:translateX(-120%)}
 
 <!-- ================= PUBLIC REPORT PAGE (no login, opened from a QR code on site) ================= -->
 <div id="publicPage" style="display:none">
-  <div style="max-width:640px;margin:0 auto">
-    <div class="row between wrap" style="margin-bottom:14px"><div class="brand"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 10 8l4 6 2-3 4 7"/></svg></span><span>Field-Ops</span></div><div class="row"><select class="pill"><option>English</option><option>العربية</option><option>اردو</option><option>हिन्दी</option><option>Tagalog</option><option>বাংলা</option></select><button class="pill" id="pubBack">Back to the reference</button></div></div>
+ <div class="pub">
+  <header class="pub-top"><div class="brand"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 10 8l4 6 2-3 4 7"/></svg></span><span>Field-Ops</span></div>
+   <div class="row"><div class="dd dd-pill"><button class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="dd-val">English</span><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="dd-menu" role="listbox"><button role="option" aria-selected="true">English</button><button role="option" aria-selected="false">العربية</button><button role="option" aria-selected="false">اردو</button><button role="option" aria-selected="false">हिन्दी</button><button role="option" aria-selected="false">Tagalog</button><button role="option" aria-selected="false">বাংলা</button></div></div><button class="pill" id="pubBack">Back to the reference</button></div></header>
+  <div class="pub-grid">
+   <aside class="pub-side">
+    <div class="pub-site">
+     <div class="pub-scene" id="pubScene"></div>
+     <div class="pub-site-b"><span class="tag ok live"><span class="dot"></span>Maintenance team on duty</span>
+      <h2 style="margin-top:10px;font-size:22px;font-weight:500">Dammam Admin Tower B</h2>
+      <div class="muted small">Floor 4 · filled in from the QR code on the wall</div></div>
+    </div>
+    <div class="card">
+     <h3>What happens after you send</h3>
+     <ol class="pub-steps">
+      <li><b>We read it in your language</b><span>The photo and your words become a clear job for the team, in about 10 seconds.</span></li>
+      <li><b>The right technician is sent</b><span>With the parts already set aside in the storehouse.</span></li>
+      <li><b>You can follow it</b><span>You get a number and a link. Add your mobile to get updates.</span></li>
+     </ol>
+    </div>
+    <div class="card pub-langs"><h3>Speak in any of these</h3><div class="chips mt"><span class="chip">العربية</span><span class="chip">English</span><span class="chip">اردو</span><span class="chip">हिन्दी</span><span class="chip">Tagalog</span><span class="chip">বাংলা</span></div>
+     <p class="small muted mt">Your photo and note go only to the maintenance team.</p></div>
+    <div class="pub-emerg"><b>Fire, smoke or someone hurt?</b><span>Call 998 first, then report here.</span></div>
+   </aside>
+
+   <main class="pub-main">
     <div id="pubForm">
-      <div class="card" style="border-top:8px solid var(--ink);padding:24px">
-        <h1 style="font-size:28px">Report a problem</h1>
-        <p class="sub" style="margin-top:6px">Something broken, leaking or unsafe? Tell us here. Take a photo and say what you see, in your own language. No account needed.</p>
-        <div class="row mt wrap" style="gap:6px"><span class="tag">📍 Dammam Admin Tower B · Floor 4</span><span class="small muted">Filled in from the QR code on the wall</span></div>
-      </div>
-      <div class="card mt" style="padding:22px"><h3>Photo of the problem</h3><p class="small muted">One clear photo helps the technician bring the right part.</p>
-        <div class="row mt wrap" style="gap:10px"><div class="photo" id="pubPhoto" style="width:180px;height:120px"></div><div class="grid" style="gap:8px"><button class="btn ghost sm">📷 Take a photo</button><button class="btn ghost sm">Choose from the phone</button></div></div></div>
-      <div class="card mt" style="padding:22px"><h3>What is wrong?</h3><p class="small muted">Speak or type. Any language is fine.</p>
-        <div class="rec"><span class="round" style="background:var(--crit);border:0;color:#fff;width:30px;height:30px">●</span><div class="wave" id="pubWave"></div><span class="small muted">Hold to record</span></div>
-        <textarea class="field mt" rows="3" style="width:100%;background:#fff;resize:vertical" placeholder="Or type here, for example: water is coming from the ceiling near the lift"></textarea>
-        <div class="small muted mt">Is anyone in danger right now?</div><div class="chips mt"><button class="chip">Yes, call security</button><button class="chip on">No</button></div></div>
-      <div class="card mt" style="padding:22px"><h3>Where exactly?</h3>
-        <div class="grid g2 mt" style="gap:10px"><label class="field"><span>Site</span><select style="border:0;background:none;width:100%"><option>Dammam Admin Tower B</option><option>Khobar Data Center</option><option>Riyadh HQ · King Fahd Road</option><option>Dammam Residential Compound C</option></select></label><label class="field"><span>Room or area (optional)</span><input style="border:0;background:none;width:100%" placeholder="e.g. Floor 4, near the lift"></label></div></div>
-      <div class="card mt" style="padding:22px"><h3>How can we reach you? <span class="small muted" style="font-weight:400">Optional</span></h3>
-        <div class="grid g2 mt" style="gap:10px"><label class="field"><span>Your name</span><input style="border:0;background:none;width:100%"></label><label class="field"><span>Mobile, for updates by SMS or WhatsApp</span><input style="border:0;background:none;width:100%" placeholder="05x xxx xxxx"></label></div>
-        <label class="row small mt"><input type="checkbox"> Send me updates about this report</label></div>
-      <div class="row between mt wrap"><span class="small muted">Your photo and note go only to the maintenance team.</span><button class="btn" id="pubSend" style="padding:12px 22px">Send report</button></div>
+     <div class="pub-head"><h1>Report a problem</h1><p class="sub">Something broken, leaking or unsafe? Take a photo and say what you see. No account needed.</p>
+      <div class="pub-progress"><i style="width:40%"></i></div><div class="small muted">Photo and description are enough. The rest is optional.</div></div>
+
+     <section class="pub-card"><div class="pub-q"><span class="pub-n">1</span><div><h3>Photo of the problem</h3><p class="small muted">One clear photo helps the technician bring the right part.</p></div></div>
+      <div class="drop">
+       <div class="drop-preview"><div class="photo" id="pubPhoto" style="height:100%"></div><button class="drop-x" aria-label="Remove photo">✕</button><span class="drop-ok">✓ Photo added</span></div>
+       <div class="drop-actions">
+        <button class="tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Take a photo</b><span>Opens the camera</span></button>
+        <button class="tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg><b>Choose from the phone</b><span>JPG or PNG, up to 10 MB</span></button>
+       </div>
+      </div></section>
+
+     <section class="pub-card"><div class="pub-q"><span class="pub-n">2</span><div><h3>What is wrong?</h3><p class="small muted">Speak or type. Any language is fine.</p></div></div>
+      <div class="voice"><button class="voice-btn" aria-label="Record a voice note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+       <div class="voice-mid"><div class="wave" id="pubWave"></div><div class="small muted">Voice note · 0:07 · اردو detected</div></div>
+       <button class="btn ghost sm">▶ Play</button><button class="btn ghost sm">Record again</button></div>
+      <div class="or"><span>or type</span></div>
+      <label class="field"><span>Description</span><textarea rows="3" placeholder="For example: water is coming from the ceiling near the lift"></textarea></label>
+      <div class="mt"><div class="small" style="font-weight:500">Is anyone in danger right now?</div>
+       <div class="choice mt" role="radiogroup"><button role="radio" aria-checked="false"><b>Yes</b><span>Security is called at once</span></button><button role="radio" aria-checked="true"><b>No</b><span>Normal report</span></button></div></div>
+     </section>
+
+     <section class="pub-card"><div class="pub-q"><span class="pub-n">3</span><div><h3>Where exactly?</h3><p class="small muted">Already filled in from the QR code. Change it if needed.</p></div></div>
+      <div class="grid g2" style="gap:12px"><div class="field"><span>Site</span><div class="dd"><button class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="dd-val">Dammam Admin Tower B</span><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="dd-menu" role="listbox"><button role="option" aria-selected="true">Dammam Admin Tower B</button><button role="option" aria-selected="false">Khobar Data Center</button><button role="option" aria-selected="false">Riyadh HQ · King Fahd Road</button><button role="option" aria-selected="false">Dammam Residential Compound C</button></div></div></div>
+       <label class="field"><span>Room or area</span><input value="Floor 4, near the lift"></label></div></section>
+
+     <section class="pub-card"><div class="pub-q"><span class="pub-n">4</span><div><h3>How can we reach you?</h3><p class="small muted">Optional. Only used for updates about this report.</p></div></div>
+      <div class="grid g2" style="gap:12px"><label class="field"><span>Your name</span><input placeholder="Your name"></label><label class="field"><span>Mobile</span><input inputmode="tel" placeholder="05x xxx xxxx"></label></div>
+      <label class="check-row mt"><input type="checkbox" checked><span>Send me updates by SMS or WhatsApp</span></label></section>
+
+     <div class="pub-send"><span class="small muted">By sending, you agree that the maintenance team may contact you about this report.</span><button class="btn" id="pubSend" style="padding:13px 26px;font-size:14px">Send report</button></div>
     </div>
+
     <div id="pubDone" style="display:none">
-      <div class="card" style="padding:26px;text-align:center"><div style="width:56px;height:56px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:0 auto;font-size:26px">✓</div>
-        <h1 style="font-size:26px;justify-content:center;margin-top:12px">Report received</h1><p class="sub" style="margin:6px auto 0">Thank you. A technician has been assigned. Keep this number to follow your report.</p>
-        <div class="code" style="font-size:22px;margin-top:14px">TKT-2026-011</div>
-        <div class="row mt" style="justify-content:center"><button class="btn ghost sm">Copy the tracking link</button><button class="btn ghost sm" id="pubAgain">Report another problem</button></div></div>
-      <div class="card mt" style="padding:22px"><div class="row between"><h3>Your report</h3><span class="tag crit">High · respond within 2 h</span></div>
-        <p class="small mt" style="color:var(--ink-2)">We understood: water dripping from the ceiling near the lift on Floor 4. Sent to the plumbing team.</p>
-        <div class="steps mt" style="grid-template-columns:repeat(4,1fr)"><div class="step done"><b>✓ Received</b>09:42</div><div class="step done"><b>✓ Assigned</b>Nasir Hussain</div><div class="step now"><b>On the way</b>—</div><div class="step"><b>Fixed</b>—</div></div></div>
+     <section class="pub-card" style="text-align:center;padding:34px"><div class="done-ic">✓</div>
+      <h1 style="font-size:28px;justify-content:center;margin-top:14px">Report received</h1><p class="sub" style="margin:6px auto 0">Thank you. A technician has been assigned. Keep this number to follow your report.</p>
+      <div class="code" style="font-size:24px;margin-top:16px">TKT-2026-011</div>
+      <div class="row mt" style="justify-content:center"><button class="btn sm">Copy the tracking link</button><button class="btn ghost sm" id="pubAgain">Report another problem</button></div></section>
+     <section class="pub-card"><div class="row between"><h3>Your report</h3><span class="tag crit">High · respond within 2 h</span></div>
+      <p class="small mt" style="color:var(--ink-2)">We understood: water dripping from the ceiling near the lift on Floor 4. Sent to the plumbing team.</p>
+      <div class="steps mt" style="grid-template-columns:repeat(4,1fr)"><div class="step done"><b>✓ Received</b>09:42</div><div class="step done"><b>✓ Assigned</b>Nasir Hussain</div><div class="step now"><b>On the way</b>—</div><div class="step"><b>Fixed</b>—</div></div></section>
     </div>
-    <div class="foot" style="justify-content:center">Saeed Raddad Group · Powered by AutoaiMagix</div>
+   </main>
   </div>
+  <div class="foot" style="justify-content:center;gap:20px"><span>Saeed Raddad Group</span><span>Powered by AutoaiMagix</span></div>
+ </div>
 </div>
 
 <!-- drawers -->
@@ -510,7 +655,7 @@ html[dir=rtl] .copilot{transform:translateX(-120%)}
     <div class="toolrun">✦ ran: asset_health(KDC-CH-01) · alert_evidence(ALR-2026-003)</div>
     <div class="msg bot">Vibration rose from 2.3 to 7.9 mm/s after 05:40 while load stayed flat, which matches the bearing-wear pattern (score 0.8). It is the closest known pattern, not a confirmed cause.</div>
   </div>
-  <div style="padding:14px;border-top:1px solid var(--line)"><div class="rec" style="margin:0"><input style="border:0;flex:1;background:none;outline:0" placeholder="Ask about tickets, stock, machines…"><span>🎙</span><button class="btn sm">Ask</button></div></div>
+  <div style="padding:14px;border-top:1px solid var(--line)"><div class="rec" style="margin:0"><input class="bare" placeholder="Ask about tickets, stock, machines…"><span>🎙</span><button class="btn sm">Ask</button></div></div>
 </aside>
 <div class="toast" id="toast" role="alert"><div class="row between"><div class="row"><span style="color:var(--crit)">🔔</span><b>New alert</b><span class="tag solid-crit">Critical</span><span class="code muted">ALR-2026-004</span></div><button id="toastX">✕</button></div><h3 style="margin-top:8px;font-size:15px">Drain pan level above its critical limit</h3><div class="small muted">Server-room cooling unit 1 · KDC-CRAC-01 · Khobar Data Center</div><div class="row mt"><button class="btn sm" data-alert="ALR-2026-004">Open the alert</button><button class="btn ghost sm" id="toastMute">🔇 Stop the sound</button></div></div>
 
@@ -597,7 +742,7 @@ document.getElementById('approvalCards').innerHTML=[
  ['ALR-2026-006','High','HVAC','Belt slip on Air handling unit 1','Imran Qureshi','120 min',[['V-belt B-52','HV-BLT-B52','In stock','ok']]],
  ['TKT-2026-009','Review','Electrical','Low-confidence triage: corridor lights out','Omar Saleh','2 h',[['LED Panel 60x60','EL-LED-6060','In stock','ok']]],
  ['PR-2026-014','Purchase','Procurement','Purchase request for TKT-2026-005','Procurement team','—',[['Busbar Comb Connector','—','Not in catalogue','crit'],['Electrical Cable Lug 6mm²','—','Not in catalogue','crit']]],
-].map(([id,p,tr,t,tech,sla,parts])=>`<div class="card"><div class="row between"><div class="row"><span class="tag ${p==='High'?'crit':'warn'}">${p}</span><span class="tag">${tr}</span><span class="code muted">${id}</span></div><span class="tag ai">✦ prepared by AI</span></div><h2 style="margin-top:10px">${t}</h2><div class="small muted">Technician: <b style="color:var(--ink)">${tech}</b> · respond within ${sla}</div><div class="list mt">${parts.map(([a,b,c,d])=>`<div class="row between" style="padding:8px 0;font-size:13px"><span>1× ${a} <span class="code muted">${b}</span></span><span class="tag ${d}">${c}</span></div>`).join('')}</div><label class="field mt" style="display:block"><span>Your name</span><input style="border:0;background:none;width:100%" placeholder="Recorded with your action"></label><div class="row mt"><button class="btn">Approve and dispatch</button><button class="btn ghost">Edit</button><button class="btn ghost">Dismiss</button></div></div>`).join('');
+].map(([id,p,tr,t,tech,sla,parts])=>`<div class="card"><div class="row between"><div class="row"><span class="tag ${p==='High'?'crit':'warn'}">${p}</span><span class="tag">${tr}</span><span class="code muted">${id}</span></div><span class="tag ai">✦ prepared by AI</span></div><h2 style="margin-top:10px">${t}</h2><div class="small muted">Technician: <b style="color:var(--ink)">${tech}</b> · respond within ${sla}</div><div class="list mt">${parts.map(([a,b,c,d])=>`<div class="row between" style="padding:8px 0;font-size:13px"><span>1× ${a} <span class="code muted">${b}</span></span><span class="tag ${d}">${c}</span></div>`).join('')}</div><label class="field mt" style="display:block"><span>Your name</span><input placeholder="Recorded with your action"></label><div class="row mt"><button class="btn">Approve and dispatch</button><button class="btn ghost">Edit</button><button class="btn ghost">Dismiss</button></div></div>`).join('');
 document.getElementById('pickList').innerHTML=[
  ['TKT-2026-004','Critical','HVAC','Bearing wear suspected: Chiller 1','21m left',[['WH2-Aisle3-Bin02','Motor Bearing 6309-2Z','HV-BRG-6309',2],['WH2-Aisle3-Bin05','Bearing Grease EP2 400g','HV-GRS-EP2',1]]],
  ['TKT-2026-005','Critical','Electrical','Burnt 32A breaker in DB-04','22m left',[['WH1-Aisle3-ShelfB','32A Circuit Breaker','EL-BRK-32A',1],[null,'Busbar Comb Connector','',1],[null,'Electrical Cable Lug 6mm²','',2],[null,'Heat-Resistant Wire 6mm²','',5]]],
@@ -702,7 +847,7 @@ document.getElementById('copClose').onclick=closeAll;
 const toast=document.getElementById('toast');
 document.getElementById('demoToast').onclick=document.getElementById('bellBtn').onclick=()=>toast.classList.add('on');
 document.getElementById('toastX').onclick=document.getElementById('toastMute').onclick=()=>toast.classList.remove('on');
-setTimeout(()=>{if(location.hash!=='#public')toast.classList.add('on')},2500);
+setTimeout(()=>{if(!document.body.classList.contains('is-public'))toast.classList.add('on')},2500);
 
 /* report pipeline */
 const STEPS=[['Photo and voice note received','0.2s'],['Voice note transcribed · Urdu','1.6s'],['Triage: photo + words in one call','6.1s'],['Checked against the schema','0.1s'],['Parts matched in the storehouse','0.4s'],['Technician chosen · deadline set','0.2s'],['Messages logged','0.1s']];
@@ -716,12 +861,21 @@ const EN={};document.querySelectorAll('[data-i]').forEach(e=>EN[e.dataset.i]=e.t
 document.getElementById('langBtn').onclick=()=>{const ar=document.documentElement.lang!=='ar';document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';document.getElementById('langLbl').textContent=ar?'EN':'ع';document.querySelectorAll('[data-i]').forEach(e=>e.textContent=(ar?AR:EN)[e.dataset.i]||EN[e.dataset.i]);dispatchEvent(new Event('resize'))};
 
 /* public page */
-function showPublic(on){document.querySelector('.app').style.display=on?'none':'';document.getElementById('publicPage').style.display=on?'':'none';document.getElementById('toast').classList.remove('on');scrollTo({top:0});if(on){document.getElementById('pubPhoto').innerHTML=document.getElementById('phonePhoto').innerHTML;document.getElementById('pubWave').innerHTML=document.getElementById('wave').innerHTML}}
+function showPublic(on){document.body.classList.toggle('is-public',on);document.querySelector('.app').style.display=on?'none':'';document.getElementById('publicPage').style.display=on?'':'none';document.getElementById('toast').classList.remove('on');scrollTo({top:0});if(on){document.getElementById('pubPhoto').innerHTML=document.getElementById('phonePhoto').innerHTML;document.getElementById('pubWave').innerHTML=document.getElementById('wave').innerHTML}}
 document.getElementById('pubOpen').onclick=()=>{location.hash='public';showPublic(true)};
 document.getElementById('pubBack').onclick=()=>{location.hash='';showPublic(false)};
 document.getElementById('pubSend').onclick=()=>{document.getElementById('pubForm').style.display='none';document.getElementById('pubDone').style.display='';scrollTo({top:0})};
 document.getElementById('pubAgain').onclick=()=>{document.getElementById('pubForm').style.display='';document.getElementById('pubDone').style.display='none'};
 if(location.hash==='#public')showPublic(true);
+
+/* custom dropdowns */
+document.addEventListener('click',e=>{const btn=e.target.closest('.dd-btn'),opt=e.target.closest('.dd-menu [role=option]');
+ if(opt){const dd=opt.closest('.dd');dd.querySelectorAll('[role=option]').forEach(o=>o.setAttribute('aria-selected',o===opt));dd.querySelector('.dd-val').textContent=opt.textContent;dd.classList.remove('open');dd.querySelector('.dd-btn').setAttribute('aria-expanded','false');return}
+ document.querySelectorAll('.dd.open').forEach(d=>{if(!btn||d!==btn.closest('.dd')){d.classList.remove('open');d.querySelector('.dd-btn').setAttribute('aria-expanded','false')}});
+ if(btn){const dd=btn.closest('.dd'),o=dd.classList.toggle('open');btn.setAttribute('aria-expanded',o)}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'))});
+document.querySelectorAll('.choice').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b))}));
+document.getElementById('pubScene').innerHTML=miniSite('tw').replace('viewBox="0 0 400 200"','viewBox="40 -10 320 210"');
 </script>
 </body>
 </html>
