@@ -924,5 +924,14 @@
       "effect": "Effect {p}% · Started by {by}"
     },
     "view3d": "View in 3D"
+  },
+  "actors": {
+    "Detector": "Detector",
+    "System": "System",
+    "Rules": "Rules",
+    "AI": "AI model",
+    "Supervisor": "Supervisor",
+    "Autopilot": "Autopilot",
+    "Demo": "Demo scenario"
   }
 }
