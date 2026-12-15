@@ -1,5 +1,8 @@
 import { Module } from "@nestjs/common";
 import { ScheduleModule } from "@nestjs/schedule";
+import { AssetsController } from "./assets/assets.controller";
+import { IngestService } from "./assets/ingest.service";
+import { RetentionJob } from "./assets/retention.job";
 import { BriefingController, BriefingService } from "./briefing/briefing.service";
 import { DemoController } from "./demo/demo.controller";
 import { LogChannel } from "./dispatch/channels";
@@ -26,10 +29,12 @@ import { AiClient } from "./triage/ai-client";
   controllers: [
     TicketsController, ReportsController, StorehouseController, DispatchController, SettingsController,
     EventsController, PublicIntakeController, BriefingController, DemoController,
+    AssetsController,
   ],
   providers: [
     PrismaService, SettingsService, EventsService, StorehouseService, TicketsService, ReportsService,
     AiClient, LogChannel, BriefingService, HoldExpiryJob, SlaEscalationJob, RateLimitGuard,
+    IngestService, RetentionJob,
   ],
 })
 export class AppModule {}
