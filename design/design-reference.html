@@ -330,6 +330,52 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;tr
 .field:focus-within{background:rgba(255,255,255,.92)}
 .nav button[aria-current=page]{background:rgba(255,255,255,.88)}
 @media (prefers-reduced-transparency:reduce){.app,.card,.pub-card,.nav,.pill,.round,.seg,.float,.dd-menu,.toast,.copilot,.drawer{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* ================= PREMIUM LAYER (performance-safe: transform/opacity only, runs once or on action) ================= */
+h1{font-size:40px;letter-spacing:-.028em;font-weight:500}
+.big,td,.kv b,.code,.step,.row b{font-variant-numeric:tabular-nums}
+.ico{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.16em;flex:none}
+.ico svg{width:100%;height:100%;display:block}
+/* hero intro: buildings rise, pins drop (once) */
+.hero.intro .rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*40ms)}
+.hero.intro .pin{animation:drop .55s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:calc(1.1s + var(--i)*120ms)}
+.hero.intro .float{animation:fadeUp .6s ease both;animation-delay:.25s}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-140%)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}}
+/* AI badge shimmer, once */
+.tag.ai.shine{position:relative;overflow:hidden}
+.tag.ai.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.85) 50%,transparent 70%);transform:translateX(-120%);animation:shine 1.4s .6s ease-out 2}
+@keyframes shine{to{transform:translateX(120%)}}
+/* typing caret for AI text */
+.typing::after{content:"";display:inline-block;width:2px;height:1em;background:var(--ai);margin-inline-start:2px;vertical-align:-.15em;animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+/* live number roll */
+@keyframes roll{from{transform:translateY(55%);opacity:0}}
+.rolling{display:inline-block;animation:roll .35s cubic-bezier(.2,.8,.2,1)}
+/* skeletons and empty states */
+.skel{border-radius:10px;background:linear-gradient(90deg,rgba(29,35,31,.06) 25%,rgba(29,35,31,.11) 50%,rgba(29,35,31,.06) 75%) 0 0/200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.sk-row{display:flex;gap:14px;align-items:center;padding:14px 4px}
+.empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:42px 20px;color:var(--muted)}
+.empty .ic{width:46px;height:46px;background:var(--card-2)}
+.empty b{color:var(--ink);font-size:15px}
+/* view transition: ticket row grows into the window */
+::view-transition-group(tk){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+.drawer.vt{transition:none}
+/* command palette */
+.kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--muted);background:#fff}
+.cmdk-wrap{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding-top:12vh;background:rgba(29,35,31,.25)}
+.cmdk-wrap.on{display:flex}
+.cmdk{width:min(640px,calc(100% - 24px));background:var(--glass-strong);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid var(--glass-edge);border-radius:22px;box-shadow:0 30px 70px -25px rgba(0,0,0,.45);overflow:hidden;animation:fadeUp .2s ease}
+.cmdk-in{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.cmdk-in input{flex:1;border:0;outline:0;background:none;font-size:16px}
+.cmdk-list{max-height:52vh;overflow:auto;padding:8px}
+.cmdk-g{font-size:11.5px;color:var(--muted);padding:10px 10px 4px}
+.cmdk-i{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:12px;text-align:start;font-size:13.5px}
+.cmdk-i .sub2{color:var(--muted);font-size:12px;margin-inline-start:auto}
+.cmdk-i[aria-selected=true]{background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 1px var(--line)}
+@media (prefers-reduced-motion:reduce){.hero.intro *{animation:none!important}.typing::after{display:none}}
 </style>
 </head>
 <body>
@@ -348,6 +394,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;tr
       <button data-v="settings"><span data-i="nav.settings">Settings</span></button>
     </nav>
     <div class="tools">
+      <button class="pill" id="cmdkBtn" aria-label="Search"><span class="ico" data-ico="search"></span><span>Search</span><span class="kbd">Ctrl K</span></button>
       <button class="pill" id="pubOpen">↗ Public form</button>
       <button class="pill" data-v="report"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-i="report.btn">Report a fault</span></button>
       <button class="pill dark" id="askBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg><span data-i="ask">Ask Field-Ops</span></button>
@@ -365,12 +412,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;tr
       <div class="row"><span class="tag ok live"><span class="dot"></span><span data-i="live">Live</span> · 09:42 AST</span><span class="pill"><span data-i="range">Today · 5 sites</span></span></div>
     </div>
 
-    <div class="hero" id="hero">
+    <div class="hero intro" id="hero">
       <svg class="scene" id="heroScene" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
       <div id="heroPins"></div>
       <div class="float brief">
-        <div class="row between"><div class="row"><span class="ic" style="color:var(--ai)">✦</span><h3 data-i="brief.t">Operations briefing</h3></div><span class="tag ai">AI model</span></div>
-        <p class="small mt" style="color:var(--ink-2)" data-i="brief.p">Two critical faults sit at Khobar Data Center, both feeding the server room. Chiller 1 vibration is 3.4× its usual level; a technician is 12 minutes away with both bearings reserved. A hidden leak at Block A costs about 2,750 SAR a month.</p>
+        <div class="row between"><div class="row"><span class="ic" style="color:var(--ai)">✦</span><h3 data-i="brief.t">Operations briefing</h3></div><span class="tag ai shine">AI model</span></div>
+        <p class="small mt" style="color:var(--ink-2)" data-i="brief.p" id="briefText">Two critical faults sit at Khobar Data Center, both feeding the server room. Chiller 1 vibration is 3.4× its usual level; a technician is 12 minutes away with both bearings reserved. A hidden leak at Block A costs about 2,750 SAR a month.</p>
         <div class="small muted mt" data-i="brief.src">Written by the AI model from 93 sensors and 7 tickets · 09:40</div>
         <h3 class="mt" style="font-size:12.5px" data-i="needs">Needs attention</h3>
         <div class="grid" style="gap:8px;margin-top:8px">
@@ -657,6 +704,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;tr
  </div>
 </div>
 
+<div class="cmdk-wrap" id="cmdk" role="dialog" aria-label="Search"><div class="cmdk"><div class="cmdk-in"><span class="ico" data-ico="search"></span><input id="cmdkIn" placeholder="Search tickets, machines, pages, or ask the AI model"><span class="kbd">Esc</span></div><div class="cmdk-list" id="cmdkList"></div></div></div>
 <!-- drawers -->
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="ticketDrawer" aria-label="Ticket"></aside>
@@ -712,11 +760,11 @@ function heroScene(){
   // AHU block
   g.push(box(o,31,14,0,1.6,7,2.2,{}));
   [[1.5,10],[12.5,2],[13,10],[31,2],[32,9],[2,21.5],[9,21.8],[16.8,21.6],[30,22]].forEach(([a,b])=>g.push(tree(o,a,b)));
-  document.getElementById('heroScene').innerHTML=g.join('');
+  document.getElementById('heroScene').innerHTML=g.map((x,i)=>`<g class="rise" style="--i:${i}">${x}</g>`).join('');
   const pins=[{x:19,y:3,z:6.2,cls:'crit',t:'Chiller 1 · vibration critical'},{x:29,y:7,z:4.6,cls:'crit',t:'CRAC-01 · drain blocked'},{x:6,y:6,z:11.4,cls:'warn',t:'Level 5 · running at night'},{x:24,y:20,z:2.6,cls:'warn',t:'Block A · hidden leak'},{x:7,y:17,z:3.6,cls:'ai',t:'AI finding · pump seal 0.4 confidence'}];
   const host=document.getElementById('heroPins'),svg=document.getElementById('heroScene');
   const place=()=>{const b=svg.getBoundingClientRect(),sc=Math.min(b.width/1200,b.height/640),dx=(b.width-1200*sc)/2,dy=(b.height-640*sc)/2;
-    host.innerHTML=pins.map(p=>{const [px,py]=P(o[0],o[1],p.x,p.y,p.z);const col=p.cls==='crit'?'var(--crit)':p.cls==='warn'?'var(--warn)':'var(--ai)';return `<div class="pin" style="left:${dx+px*sc}px;top:${dy+py*sc}px"><div class="lbl ${p.cls}">${p.t}</div><div class="stem"></div><div class="head" style="background:${col}"></div></div>`}).join('')};
+    host.innerHTML=pins.map((p,pi)=>{const [px,py]=P(o[0],o[1],p.x,p.y,p.z);const col=p.cls==='crit'?'var(--crit)':p.cls==='warn'?'var(--warn)':'var(--ai)';return `<div class="pin" style="--i:${pi};left:${dx+px*sc}px;top:${dy+py*sc}px"><div class="lbl ${p.cls}">${p.t}</div><div class="stem"></div><div class="head" style="background:${col}"></div></div>`}).join('')};
   place();addEventListener('resize',place);
 }
 function miniSite(kind){const o=[200,40],g=[box(o,0,0,-.8,14,11,.8,{top:'#B8C3A9',right:'#8C7B62',left:'#7A6A53'},10)];
@@ -835,14 +883,14 @@ function openTicket(id){const t=TK.find(x=>x.id===id)||TK[1];const [l,c]=PC[t.p]
     <div class="grid g3 mt" style="gap:8px"><div class="field"><span>Reported by</span><b>Muhammad Asif</b></div><div class="field"><span>Technician</span><b>${t.tech}</b></div><div class="field"><span>SLA deadline</span><b>15 Dec, 06:24</b></div></div>
     <div class="row mt"><button class="btn">Start work</button><button class="btn ghost">Reassign</button></div></div>
    <div class="card mt"><h2>Dispatch log</h2><div class="list mt">${document.getElementById('dispatchLog').innerHTML}</div></div></div></div>`;
- d.classList.add('on');scrim.classList.add('on')}
+ d.classList.add('on');scrim.classList.add('on');icons(d)}
 function openAlert(id){const d=document.getElementById('alertDrawer');const leak=id==='ALR-2026-001';
  d.innerHTML=`<div class="row between"><div class="row wrap"><span class="code muted">${id}</span><span class="tag ${leak?'warn':'solid-crit'}">${leak?'Medium':'Critical'}</span><span class="tag">${leak?'Waste':'Machine'}</span><span class="tag sim">Demo lab · ${leak?'Hidden water leak':'Bearing wear'}</span><span class="tag sim">Simulated data</span></div><button class="round" onclick="closeAll()">✕</button></div>
  <h1 style="font-size:24px;margin-top:10px">${leak?'Water never stopped flowing at night':'Vibration above its critical limit'}</h1><div class="small muted">${leak?'Block A water meter · DRC-WM-01 · Dammam Residential Compound C':'Chiller 1 · KDC-CH-01 · Khobar Data Center'} · <a href="#" data-v="asset" style="color:var(--ai)">Open the asset ↗</a></div>
  <div class="card mt"><h3>From sensor to technician</h3><div class="steps mt">${(leak?[['Detected','by the rules · 05:52','done'],['Diagnosed','AI model · +0:00','done'],['Parts','1 of 2 in stock',''],['Work order','Waiting for approval','now'],['Dispatched','Waiting',''],['Resolved','Waiting','']]:[['Detected','by the rules · 05:53','done'],['Diagnosed','AI model · +0:00','done'],['Parts','2 of 2 in stock · +0:59','done'],['Work order','Supervisor · +0:59','done'],['Dispatched','Imran Qureshi · +0:59','done'],['Resolved','Open','now']]).map(([a,b,c])=>`<div class="step ${c}"><b>${c==='done'?'✓ ':''}${a}</b><span class="muted">${b}</span></div>`).join('')}</div></div>
  <div class="grid mt" style="grid-template-columns:5fr 7fr">
   <div><div class="card"><h3>Why</h3><p style="margin-top:6px;font-size:13px">● ${leak?'Water flow never fell below <b>7.1 L/min</b> between 01:00 and 04:00 on <b>3 of the last 3 nights</b>. About <b>10.2 m³</b> lost a day.':'Vibration at <b>7.89 mm/s</b>, above its critical limit of <b>7.10 mm/s</b>.'}</p>${leak?'<div class="waste mt" style="padding:10px"><b>About 2,750 SAR a month</b> at 9.00 SAR per m³, before VAT</div>':''}<p class="small muted mt">Found by rules: the limits, the usual range for this hour and kind of day, and the trend. The fault named is the closest known pattern, not a confirmed cause.</p></div>
-   <div class="ai-panel mt"><div class="row between"><b>✦ Diagnosis</b><span class="tag ai">AI model</span></div><p style="font-size:13px;margin-top:8px">${leak?'The Block A meter shows water that never stops at night: 7.1 L/min against a normal 1.2 L/min, three nights in a row. This points to a hidden leak, most likely a valve or a buried pipe joint.':'Chiller 1 cools the server room and shows vibration of 7.89 mm/s against a warning limit of 4.5. The pattern matches bearing wear with a score of 0.8.'}</p>
+   <div class="ai-panel mt"><div class="row between"><b>✦ Diagnosis</b><span class="tag ai shine">AI model</span></div><p class="type-me" style="font-size:13px;margin-top:8px">${leak?'The Block A meter shows water that never stops at night: 7.1 L/min against a normal 1.2 L/min, three nights in a row. This points to a hidden leak, most likely a valve or a buried pipe joint.':'Chiller 1 cools the server room and shows vibration of 7.89 mm/s against a warning limit of 4.5. The pattern matches bearing wear with a score of 0.8.'}</p>
     <div class="small muted mt">Likely causes</div><span class="tag ai">${leak?'Hidden leak · likely':'Bearing wear · likely'}</span>
     <div class="small muted mt">Inspection steps</div><ol style="font-size:12.5px;padding-inline-start:18px;margin-top:4px;display:grid;gap:4px">${(leak?['Close all taps in Block A and read the meter for 15 minutes.','Isolate risers one at a time to find the zone.','Check the toilet cisterns and the roof tank float valve.','Inspect visible joints in the pump room.']:['Listen and feel at the compressor and motor to find where the vibration is strongest.','Measure at the motor bearings with a handheld meter and compare.','Check bearing temperature and look for dry bearings.','Check coupling alignment and anti-vibration mounts.','If worn, switch the server-room load to standby before replacing.']).map(s=>`<li>${s}</li>`).join('')}</ol>
     <div class="need warn mt"><span>⚠</span><div><b>Safety:</b> ${leak?'Shut the zone valve before opening any wall or floor.':'Apply lockout/tagout before touching any rotating part.'}</div></div>
@@ -850,7 +898,7 @@ function openAlert(id){const d=document.getElementById('alertDrawer');const leak
   <div><div class="card"><h3>Evidence</h3><p class="small muted">The last ${leak?'three nights':'3 hours'} as the detector saw them when the alert opened.</p><svg class="spark" data-seed="${leak?44:5}" ${leak?'':'data-down=""'} data-color="#1D231F" viewBox="0 0 240 50" style="width:100%;height:160px"></svg></div>
    <div class="card mt"><h3>Timeline</h3><div class="tl mt"><div>Detected · 05:53 · Detector</div><div class="ai">Diagnosed · 05:53 · Detector · ${leak?'Hidden water leak':'Bearing wear'}</div>${leak?'<div>Work order prepared · 05:53 · waiting for a person</div>':'<div class="crit">Got worse · Warning → Critical · 05:53</div><div>Parts checked · 05:54 · Detector</div><div>Work order created · 05:54 · Supervisor · TKT-2026-004</div><div>Technician dispatched · 05:54 · Imran Qureshi</div>'}</div></div>
    ${leak?'<div class="card mt"><h3>Work order</h3><div class="small muted">Medium · Plumbing · respond within 480 min · Technician: <b style="color:var(--ink)">Nasir Hussain</b></div><div class="row mt"><button class="btn">Approve and dispatch</button><button class="btn ghost">Dismiss with a reason</button></div></div>':''}</div></div>`;
- d.querySelectorAll('svg.spark').forEach(spark);d.classList.add('on');scrim.classList.add('on')}
+ d.querySelectorAll('svg.spark').forEach(spark);d.classList.add('on');scrim.classList.add('on');icons(d);d.querySelectorAll('.type-me').forEach(e=>typeIn(e,1400))}
 
 /* ---------- routing ---------- */
 function go(v){closeAll();document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===v||(v==='asset'&&b.dataset.v==='assets')));if(b=document.querySelector('#nav [aria-current]'))b.setAttribute('aria-current','page');scrollTo({top:0});if(v==='labs')setTimeout(()=>window._placeChiller(),50);if(v==='command')setTimeout(()=>dispatchEvent(new Event('resize')),50)}
@@ -893,6 +941,64 @@ document.addEventListener('click',e=>{const btn=e.target.closest('.dd-btn'),opt=
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'))});
 document.querySelectorAll('.choice').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b))}));
 document.getElementById('pubScene').innerHTML=miniSite('tw').replace('viewBox="0 0 400 200"','viewBox="40 -10 320 210"');
+
+/* ================= PREMIUM LAYER JS ================= */
+const I={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',voice:'<path d="M4 12v0M8 8v8M12 5v14M16 8v8M20 12v0"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',snow:'<path d="M12 2v20M4.9 7l14.2 10M19.1 7 4.9 17"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/>',box:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12l2-8H6"/>',spark:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>',warn:'<path d="M12 3 2 20h20zM12 9v5M12 17h.01"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',mute:'<path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',arrow:'<path d="M7 17 17 7M8 7h9v9"/>',flask:'<path d="M9 3h6M10 3v6L4 19a1 1 0 0 0 .9 1.5h14.2A1 1 0 0 0 20 19l-6-10V3"/>'};
+const svgI=n=>`<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg></span>`;
+const EM={'📍':'pin','⏱':'clock','👷':'user','🗣':'voice','⚡':'zap','❄':'snow','💧':'drop','🔧':'wrench','🔔':'bell','📦':'box','🛒':'cart','✦':'spark','♥':'heart','☾':'moon','⚠':'warn','📷':'camera','🔇':'mute','🎙':'mic','✎':'edit','↗':'arrow','🧪':'flask'};
+const EMRE=new RegExp('('+Object.keys(EM).join('|')+')️?','g');
+function icons(root=document.body){root.querySelectorAll('[data-ico]').forEach(e=>{if(!e.firstChild)e.outerHTML=svgI(e.dataset.ico)});
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>EMRE.test(n.data)&&!n.parentElement.closest('script,style,textarea,input')?1:3}),list=[];
+ while(w.nextNode())list.push(w.currentNode);
+ list.forEach(n=>{EMRE.lastIndex=0;const span=document.createElement('span');span.innerHTML=n.data.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(EMRE,(m,e)=>svgI(EM[e]));n.replaceWith(...span.childNodes)})}
+icons();
+
+/* count-up numbers on first view */
+function countUp(root){root.querySelectorAll('.big').forEach(el=>{const t=el.firstChild;if(!t||t.nodeType!==3)return;const m=t.data.match(/^([\d,]+(?:\.\d+)?)(.*)$/s);if(!m)return;const end=parseFloat(m[1].replace(/,/g,'')),dec=(m[1].split('.')[1]||'').length,comma=m[1].includes(','),t0=performance.now(),D=900;
+ const f=n=>{let s=n.toFixed(dec);if(comma)s=Number(s).toLocaleString('en-US',{minimumFractionDigits:dec});return s};
+ const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);t.data=f(end*e)+m[2];if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+const seen=new Set(['command']);countUp(document.getElementById('v-command'));
+setTimeout(()=>document.getElementById('hero').classList.remove('intro'),3200);
+
+/* AI text writes itself */
+function typeIn(el,ms){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const full=el.innerHTML,words=full.split(/(\s+)/);let i=0;el.innerHTML='';el.classList.add('typing');const per=Math.max(12,ms/words.length);const id=setInterval(()=>{i+=2;el.innerHTML=words.slice(0,i).join('');if(i>=words.length){clearInterval(id);el.innerHTML=full;el.classList.remove('typing')}},per)}
+typeIn(document.getElementById('briefText'),1800);
+
+/* live number roll on asset cards (cheap: one element every 4s, only when visible) */
+setInterval(()=>{const v=document.getElementById('v-assets');if(!v.classList.contains('on'))return;const bs=v.querySelectorAll('.asset b[style*="font-size:20px"]');const b=bs[Math.floor(Math.random()*bs.length)];if(!b)return;b.textContent=b.textContent.replace(/[\d.]+/,x=>(parseFloat(x)*(1+(Math.random()-.5)*.02)).toFixed((x.split('.')[1]||'').length));b.classList.remove('rolling');void b.offsetWidth;b.classList.add('rolling')},4000);
+
+/* skeleton then content on first visit to Tickets; empty state for an empty filter */
+const tlist=document.getElementById('ticketList'),tlistHTML=tlist.innerHTML;
+const skel=Array.from({length:5},()=>'<div class="sk-row"><div class="skel" style="width:48px;height:48px;border-radius:12px"></div><div style="flex:1;display:grid;gap:8px"><div class="skel" style="height:12px;width:38%"></div><div class="skel" style="height:14px;width:72%"></div><div class="skel" style="height:10px;width:46%"></div></div><div class="skel" style="width:90px;height:12px"></div></div>').join('');
+const _go=go;go=function(v){_go(v);if(!seen.has(v)){seen.add(v);const sec=document.getElementById('v-'+v);if(sec)countUp(sec);if(v==='tickets'){tlist.innerHTML=skel;setTimeout(()=>{tlist.innerHTML=tlistHTML;icons(tlist)},650)}}};
+document.getElementById('fPrio').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tlist.innerHTML=b.textContent==='Low'?`<div class="empty"><span class="ic">${svgI('spark')}</span><b>No low-priority tickets</b><span>Everything open needs attention sooner. Clear the filter to see all 7.</span><button class="btn ghost sm" onclick="document.querySelector('#fPrio button').click()">Show all tickets</button></div>`:tlistHTML;icons(tlist)});
+
+/* ticket row grows into the window (View Transitions API; falls back to the slide) */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ticket]');if(!t||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return;e.stopImmediatePropagation();e.preventDefault();const d=document.getElementById('ticketDrawer');t.style.viewTransitionName='tk';d.classList.add('vt');
+ const vt=document.startViewTransition(()=>{t.style.viewTransitionName='';d.style.viewTransitionName='tk';openTicket(t.dataset.ticket)});vt.finished.finally(()=>{d.style.viewTransitionName='';d.classList.remove('vt')})},true);
+
+/* command palette */
+const cmdk=document.getElementById('cmdk'),cin=document.getElementById('cmdkIn'),clist=document.getElementById('cmdkList');
+const PAGES=[['command','Command center'],['tickets','Tickets'],['approvals','Approvals'],['store','Storehouse'],['dispatch','Technicians'],['assets','Asset Pulse'],['alerts','Alerts'],['labs','Labs'],['settings','Settings'],['report','Report a fault']];
+let sel=0,items=[];
+function renderCmdk(){const q=cin.value.trim().toLowerCase(),m=x=>!q||x.toLowerCase().includes(q);items=[];let h='';
+ const grp=(name,arr)=>{if(!arr.length)return;h+=`<div class="cmdk-g">${name}</div>`;arr.forEach(a=>{h+=`<button class="cmdk-i" data-k="${items.length}">${svgI(a.i)}<span>${a.t}</span><span class="sub2">${a.s||''}</span></button>`;items.push(a)})};
+ if(q)grp('Ask the AI model',[{i:'spark',t:`Ask: “${cin.value}”`,s:'Ask Field-Ops',run:()=>document.getElementById('askBtn').click()}]);
+ grp('Tickets',TK.filter(t=>m(t.id+' '+t.t+' '+t.site)).slice(0,5).map(t=>({i:{HVAC:'snow',Electrical:'zap',Plumbing:'drop',General:'wrench'}[t.trade],t:t.t,s:t.id,run:()=>openTicket(t.id)})));
+ grp('Machines',AS.filter(a=>m(a[0]+' '+a[1]+' '+a[3])).slice(0,4).map(a=>({i:'heart',t:`${a[0]} · ${a[3]}`,s:a[1],run:()=>go('asset')})));
+ grp('Alerts',AL.filter(a=>m(a[0]+' '+a[3]+' '+a[4])).slice(0,3).map(a=>({i:'bell',t:a[3],s:a[0],run:()=>openAlert(a[0])})));
+ grp('Pages',PAGES.filter(p=>m(p[1])).map(p=>({i:'arrow',t:p[1],run:()=>go(p[0])})));
+ clist.innerHTML=h||`<div class="empty"><b>Nothing found</b><span>Try a ticket number, a machine tag or a site.</span></div>`;sel=0;mark()}
+function mark(){clist.querySelectorAll('.cmdk-i').forEach((b,i)=>b.setAttribute('aria-selected',i===sel))}
+function openCmdk(){cmdk.classList.add('on');cin.value='';renderCmdk();setTimeout(()=>cin.focus(),10)}
+function closeCmdk(){cmdk.classList.remove('on')}
+function runSel(){const a=items[sel];if(a){closeCmdk();a.run()}}
+document.getElementById('cmdkBtn').onclick=openCmdk;
+cin.addEventListener('input',renderCmdk);
+clist.addEventListener('click',e=>{const b=e.target.closest('.cmdk-i');if(b){sel=+b.dataset.k;runSel()}});
+cmdk.addEventListener('click',e=>{if(e.target===cmdk)closeCmdk()});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();cmdk.classList.contains('on')?closeCmdk():openCmdk();return}
+ if(!cmdk.classList.contains('on'))return;if(e.key==='Escape')closeCmdk();if(e.key==='ArrowDown'){sel=Math.min(items.length-1,sel+1);mark();e.preventDefault()}if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);mark();e.preventDefault()}if(e.key==='Enter')runSel()});
 </script>
 </body>
 </html>
