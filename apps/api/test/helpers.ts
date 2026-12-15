@@ -37,6 +37,10 @@ export const fakeAi = {
   async briefing() {
     return { text: "", source: "rules" };
   },
+  diagnosis: null as unknown,
+  async diagnose() {
+    return this.diagnosis;
+  },
   async health() {
     return { ai: "rules", speech: "off" };
   },

@@ -21,6 +21,8 @@ export interface DetectorRun {
   assetId: string;
   tag: string;
   findings: Finding[];
+  /** Signals with data in the last 30 s (missing data never clears an alert). */
+  fresh: string[];
 }
 
 /** Hook for the alert lifecycle (set by AlertsService, keeps the detector free of alert rules). */
@@ -163,7 +165,7 @@ export class DetectorService {
       });
       if (asset.healthScore !== health.score || asset.healthState !== health.state) healthEvents.push({ tag: asset.tag, score: health.score, state: health.state });
       this.lastFindings.set(asset.tag, findings);
-      runs.push({ at: now, assetId: asset.id, tag: asset.tag, findings });
+      runs.push({ at: now, assetId: asset.id, tag: asset.tag, findings, fresh: sensors.filter((s) => s.lastAt != null && t - s.lastAt <= 30_000).map((s) => s.signal) });
     }
     if (this.sink) await this.sink(runs);
     this.lastRunAt = now;
