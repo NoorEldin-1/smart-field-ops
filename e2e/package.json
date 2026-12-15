@@ -1,7 +1,7 @@
 {
   "name": "e2e",
   "private": true,
-  "scripts": { "test": "playwright test" },
+  "scripts": { "e2e": "playwright test" },
   "devDependencies": {
     "@playwright/test": "^1.49.1",
     "@types/node": "^22.10.2"
