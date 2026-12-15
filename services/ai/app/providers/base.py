@@ -9,9 +9,7 @@ class NotAvailable(Exception):
 class AiProvider(Protocol):
     name: str
 
-    async def triage(
-        self, *, text: str, language: str, photo: bytes | None, photo_type: str | None, site: str
-    ) -> dict: ...
+    async def triage(self, *, text: str, language: str, media: list, site: str) -> dict: ...
 
     async def write(self, *, system: str, prompt: str, max_tokens: int = 400) -> str: ...
 
@@ -32,8 +30,14 @@ def get_provider() -> AiProvider:
     from app.providers.claude import ClaudeProvider
     from app.providers.null import NullProvider
 
-    if os.getenv("ANTHROPIC_API_KEY") and ai_mode() != "rules":
+    if ai_mode() == "rules":
+        return NullProvider()
+    if os.getenv("ANTHROPIC_API_KEY"):
         return ClaudeProvider()
+    if os.getenv("OPENAI_API_KEY"):
+        from app.providers.openai_text import OpenAIProvider
+
+        return OpenAIProvider()
     return NullProvider()
 
 
