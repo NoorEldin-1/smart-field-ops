@@ -1,0 +1,55 @@
+# Compose file used by Dokploy (deploy.autoaimagix.com).
+# Same services as docker-compose.yml, but no host ports: Dokploy's Traefik
+# routes the domains to web:3000 and api:4000. Secrets come from Dokploy env.
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: fieldops
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres"], interval: 5s, retries: 20 }
+
+  ai:
+    build: { context: ., dockerfile: services/ai/Dockerfile }
+    restart: unless-stopped
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AI_MODE: ${AI_MODE:-auto}
+    expose: ["8000"]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"], interval: 5s, retries: 20 }
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/fieldops
+      AI_URL: http://ai:8000
+      DEMO_MODE: ${DEMO_MODE:-true}
+      WEB_ORIGIN: ${WEB_ORIGIN:?set WEB_ORIGIN}
+      INGEST_API_KEY: ${INGEST_API_KEY:-}
+    volumes: [uploads:/app/apps/api/uploads]
+    expose: ["4000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      ai: { condition: service_healthy }
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://localhost:4000/sites').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"], interval: 5s, retries: 30 }
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args: { NEXT_PUBLIC_API_URL: "${NEXT_PUBLIC_API_URL:?set NEXT_PUBLIC_API_URL}" }
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:4000
+    expose: ["3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://localhost:3000/en').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"], interval: 5s, retries: 30 }
+
+volumes:
+  pgdata: {}
+  uploads: {}
