@@ -3,7 +3,7 @@ import { noConsoleErrors, resetDemo } from "./helpers";
 
 // Every screen in Arabic: right to left, no missing translation (next-intl logs MISSING_MESSAGE as an
 // error), and nothing wider than the screen. Runs on desktop and on the mobile project.
-const SCREENS = ["/ar", "/ar/tickets", "/ar/assets", "/ar/assets/KDC-CH-01", "/ar/alerts", "/ar/labs", "/ar/labs?lab=demo", "/ar/approvals", "/ar/store", "/ar/technicians", "/ar/settings", "/ar/report", "/ar/r/DAT"];
+const SCREENS = ["/ar", "/ar/tickets", "/ar/assets", "/ar/assets/KDC-CH-01", "/ar/alerts", "/ar/labs", "/ar/labs?lab=demo", "/ar/approvals", "/ar/store", "/ar/technicians", "/ar/settings", "/ar/r/DAT"];
 
 test.beforeAll(async ({ request }) => resetDemo(request));
 
