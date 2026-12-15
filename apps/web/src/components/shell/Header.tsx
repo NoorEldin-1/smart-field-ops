@@ -60,14 +60,14 @@ export function Header({ onSearch, onAsk }: { onSearch: () => void; onAsk: () =>
           <span>{t("search")}</span>
           <span className="kbd">Ctrl K</span>
         </button>
-        <button className="pill" onClick={onAsk} data-testid="ask-btn">
+        <button className="pill" onClick={onAsk} data-testid="ask-btn" aria-label={t("ask")}>
           <Icon name="spark" />
           <span>{t("ask")}</span>
         </button>
-        <Link className="pill" href="/r/DAT" target="_blank">
-          <Icon name="arrow" /> {t("publicForm")}
+        <Link className="pill hide-sm" href="/r/DAT" target="_blank">
+          <Icon name="arrow" /> <span>{t("publicForm")}</span>
         </Link>
-        <Link className="pill dark" href="/report">
+        <Link className="pill dark" href="/report" aria-label={t("report")}>
           <Icon name="plus" />
           <span>{t("report")}</span>
         </Link>
