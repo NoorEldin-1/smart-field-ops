@@ -15,6 +15,7 @@ that answer the user's question. Use only argument names shown in the tool list.
 copy them from the question. The question may be in any language or dialect.
 Use reassign_ticket when the user asks to move, transfer, give or assign a ticket to someone (for example
 "move", "give", "انقل", "حوّل", "اعطي", "خلي ... يمسك"), with the ticket code and the technician name as written.
+Questions about which tickets are urgent, critical or late, or who owns them, need list_tickets or sla_risk.
 Use draft_purchase when the user asks to buy or order a part. Otherwise never use these two actions."""
 
 ACTIONS = {"reassign_ticket", "draft_purchase"}
@@ -75,6 +76,10 @@ async def copilot(body: PlanIn) -> dict:
     # An action the rules clearly recognised wins over a plan that missed it.
     if any(c["name"] in ACTIONS for c in fallback["calls"]) and not any(c["name"] in ACTIONS for c in calls):
         return fallback
+    # Read-only tools the rules picked are added, so a narrow plan still gets the facts it needs.
+    for c in fallback["calls"]:
+        if c["name"] not in ACTIONS and c not in calls and len(calls) < 4:
+            calls.append(c)
     upper = body.message.upper()
     # Identifiers must come from the question, never from the model.
     if not calls or any(re.search(r"\d", v) and v.upper() not in upper for c in calls for v in c["args"].values()):

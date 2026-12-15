@@ -10,12 +10,15 @@ ASSET_WORDS = re.compile(
 )
 
 RULES: list[tuple[str, re.Pattern]] = [
-    ("sla_risk", re.compile(r"risk|late|overdue|breach|sla|deadline|خطر|متأخر|تأخ|مهلة", re.IGNORECASE)),
+    ("sla_risk", re.compile(r"risk|late|overdue|breach|sla|deadline|خطر\b|متأخر|تأخ|مهلة", re.IGNORECASE)),
     ("stock", re.compile(r"stock|part|spare|inventory|shelf|مخزون|قطع|قطعة|غيار", re.IGNORECASE)),
     ("technician_load", re.compile(r"technician|who is busy|workload|team|load|فني|فنيين|ضغط|مشغول", re.IGNORECASE)),
     ("night_waste", re.compile(r"waste|night|leak|wasted|energy|water bill|هدر|ليل|تسرب|فاقد", re.IGNORECASE)),
     ("alert_evidence", re.compile(r"alert|alarm|evidence|why .*alert|تنبيه|إنذار|دليل", re.IGNORECASE)),
-    ("list_tickets", re.compile(r"open tickets|tickets|requests|بلاغات|طلبات|تذاكر", re.IGNORECASE)),
+    (
+        "list_tickets",
+        re.compile(r"open tickets|tickets|requests|بلاغ|طلبات|تذاكر|critical|urgent|حرج|خطير|عاجل", re.IGNORECASE),
+    ),
     ("draft_purchase", re.compile(r"order more|purchase|buy|reorder|اطلب|شراء|اشتر", re.IGNORECASE)),
 ]
 REASSIGN = re.compile(
