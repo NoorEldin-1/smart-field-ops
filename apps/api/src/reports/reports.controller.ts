@@ -1,12 +1,12 @@
 import { Body, Controller, Post, UploadedFiles, UseInterceptors } from "@nestjs/common";
 import { FileFieldsInterceptor } from "@nestjs/platform-express";
-import { MAX_UPLOAD } from "../common/uploads";
+import { MAX_FILES, MAX_UPLOAD } from "../common/uploads";
 import { ReportsService } from "./reports.service";
 
-type Files = { photo?: Express.Multer.File[]; audio?: Express.Multer.File[] };
+export type Files = { photo?: Express.Multer.File[]; audio?: Express.Multer.File[]; files?: Express.Multer.File[] };
 
 export const reportFiles = () =>
-  FileFieldsInterceptor([{ name: "photo", maxCount: 1 }, { name: "audio", maxCount: 1 }], { limits: { fileSize: MAX_UPLOAD } });
+  FileFieldsInterceptor([{ name: "photo", maxCount: 1 }, { name: "audio", maxCount: 1 }, { name: "files", maxCount: MAX_FILES }], { limits: { fileSize: MAX_UPLOAD } });
 
 @Controller("reports")
 export class ReportsController {
@@ -25,6 +25,7 @@ export class ReportsController {
       danger: body.danger === "true",
       photo: files?.photo?.[0],
       audio: files?.audio?.[0],
+      files: files?.files,
       source: "PERSON",
     });
   }

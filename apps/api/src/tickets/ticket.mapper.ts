@@ -44,6 +44,7 @@ export function toDto(t: Row, opts: { withToken?: boolean } = {}): TicketDto {
     triageReason: t.triageReason,
     photoUrl: t.photoUrl,
     audioUrl: t.audioUrl,
+    attachments: (t.attachments as TicketDto["attachments"] | null) ?? [],
     originalText: t.originalText,
     originalLang: t.originalLang,
     titleEn: t.titleEn,

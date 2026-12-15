@@ -121,6 +121,7 @@ model Ticket {
   triageSteps     Json?
   photoUrl        String?
   audioUrl        String?
+  attachments     Json?
   originalText    String
   originalLang    String
   titleEn         String

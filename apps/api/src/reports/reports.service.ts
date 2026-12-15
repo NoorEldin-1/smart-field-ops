@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import type { TicketSource } from "@prisma/client";
-import { checkUpload, store } from "../common/uploads";
+import { checkUpload, kindOf, MAX_FILES, store } from "../common/uploads";
 import { PrismaService } from "../prisma.service";
 import { AiClient, UploadedBlob } from "../triage/ai-client";
 import { TicketsService } from "../tickets/tickets.service";
@@ -15,6 +15,8 @@ export interface ReportInput {
   danger?: boolean;
   photo?: UploadedBlob;
   audio?: UploadedBlob;
+  /** Extra photos, videos and PDFs (up to 5). */
+  files?: UploadedBlob[];
   source: TicketSource;
 }
 
@@ -28,16 +30,26 @@ export class ReportsService {
 
   async submit(input: ReportInput) {
     const t0 = performance.now();
+    const files = input.files ?? [];
+    if (files.length > MAX_FILES) throw new BadRequestException(`Up to ${MAX_FILES} files`);
     checkUpload(input.photo, "image");
     checkUpload(input.audio, "audio");
+    for (const f of files) checkUpload(f, "image", "video", "document");
+    // The first picture is what the triage looks at, whichever field it came in.
+    const photo = input.photo ?? files.find((f) => kindOf(f.mimetype) === "image");
+    const extra = files.filter((f) => f !== photo);
     const site = await this.prisma.site.findUnique({ where: { code: input.siteCode } });
     if (!site) throw new NotFoundException(`Unknown site ${input.siteCode}`);
     const language = input.language || "auto";
     const typed = (input.text ?? "").trim().slice(0, 4000);
-    const [photoUrl, audioUrl] = await Promise.all([
-      input.photo ? store(input.photo) : null,
+    const [photoUrl, audioUrl, ...extraUrls] = await Promise.all([
+      photo ? store(photo) : null,
       input.audio ? store(input.audio) : null,
+      ...extra.map((f) => store(f)),
     ]);
+    const attachments = extra.map((f, i) => ({
+      url: extraUrls[i]!, kind: kindOf(f.mimetype)!, name: (f.originalname || "file").slice(0, 120), size: f.buffer.length,
+    }));
     const steps: { name: string; ms: number }[] = [{ name: "intake", ms: Math.round(performance.now() - t0) }];
 
     let transcript = "";
@@ -48,10 +60,10 @@ export class ReportsService {
       steps.push({ name: "transcription", ms: Math.round(performance.now() - t1) });
     }
     const text = [transcript, typed].filter(Boolean).join("\n");
-    if (!text && !input.photo) throw new BadRequestException("Add a photo, a voice note or a few words");
+    if (!text && !photo && !attachments.length) throw new BadRequestException("Add a photo, a voice note or a few words");
 
     const t2 = performance.now();
-    let triage = await this.ai.triage({ text, language, site: site.nameEn, photo: input.photo });
+    let triage = await this.ai.triage({ text, language, site: site.nameEn, photo });
     steps.push({ name: "triage", ms: Math.round(performance.now() - t2) });
 
     // Rule: a reporter saying someone is in danger makes it critical, whatever the model said.
@@ -69,6 +81,7 @@ export class ReportsService {
       source: input.source,
       photoUrl,
       audioUrl,
+      attachments,
       originalText: text,
       triageMs,
       area: input.area ?? null,

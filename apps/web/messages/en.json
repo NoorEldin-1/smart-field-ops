@@ -265,7 +265,8 @@
     "dispatchLog": "Dispatch log",
     "timeline": "Timeline",
     "danger": "Reporter said someone is in danger",
-    "reviewedBy": "Reviewed by {name}"
+    "reviewedBy": "Reviewed by {name}",
+    "attachments": "Attachments"
   },
   "events": {
     "created": "Reported",
@@ -504,8 +505,8 @@
     "q1s": "One clear photo helps the technician bring the right part.",
     "take": "Take a photo",
     "takeS": "Opens the camera",
-    "choose": "Choose from the phone",
-    "chooseS": "JPG or PNG, up to 10 MB",
+    "choose": "Choose files",
+    "chooseS": "Photos, videos or PDF · up to {n} files",
     "photoAdded": "Photo added",
     "removePhoto": "Remove photo",
     "q2": "What is wrong?",
@@ -555,7 +556,20 @@
     "track": "Follow your report",
     "trackNotFound": "We could not find this report. Check the link.",
     "trackUpdated": "This page updates by itself every 10 seconds.",
-    "trackStatus": "Status"
+    "trackStatus": "Status",
+    "takeVideo": "Record a video",
+    "takeVideoS": "Short clip of the problem",
+    "filesAdded": "{n, plural, one {# file added} other {# files added}}",
+    "removeFile": "Remove {name}",
+    "tooManyFiles": "You can add up to {n} files.",
+    "badType": "{name} is not a photo, video, voice note or PDF.",
+    "tooBig": "{name} is larger than {mb} MB.",
+    "tooBigAll": "The files are too large to send. Remove a video and try again.",
+    "micBlocked": "The microphone is blocked. Allow it in the browser, upload a voice note, or type.",
+    "micInsecure": "This browser only opens the microphone on a secure (https) link. Upload a voice note from your phone, or type.",
+    "voiceFile": "Voice note added · {name}",
+    "uploadVoice": "Upload a voice note",
+    "micMissing": "No working microphone was found, or another app is using it. Check the microphone in your device settings, upload a voice note, or type."
   },
   "cmdk": {
     "label": "Search",

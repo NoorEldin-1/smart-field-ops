@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import { ApiError, fetcher, post } from "@/lib/api";
-import { fmtSecs, useRecorder, Wave } from "@/lib/media";
+import { fileProblem, fmtSecs, LIMIT_MB, MAX_ATTACHMENTS, mediaKind, shrinkImage, useRecorder, Wave, withType } from "@/lib/media";
 import { miniSite, SITE_KIND } from "../iso/engine";
 import { BrandMark, Icon } from "../ui/Icon";
 import { useDuration } from "../ui/Misc";
@@ -58,8 +58,7 @@ export function PublicReport({ siteCode }: { siteCode: string }) {
   const locale = useLocale();
   const dur = useDuration();
   const { data: site, error: siteErr } = useSWR<PublicSite>(`/public/sites/${siteCode}`, fetcher);
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [media, setMedia] = useState<{ file: File; url: string }[]>([]);
   const [text, setText] = useState("");
   const [danger, setDanger] = useState(false);
   const [area, setArea] = useState("");
@@ -72,20 +71,64 @@ export function PublicReport({ siteCode }: { siteCode: string }) {
   const [copied, setCopied] = useState(false);
   const rec = useRecorder();
   const camIn = useRef<HTMLInputElement>(null);
+  const vidIn = useRef<HTMLInputElement>(null);
   const fileIn = useRef<HTMLInputElement>(null);
+  const audioIn = useRef<HTMLInputElement>(null);
+  const [fileErr, setFileErr] = useState("");
+  const photo = media.find((m) => mediaKind(m.file) === "image")?.file ?? null;
   const scene = useMemo(() => miniSite(SITE_KIND[siteCode] ?? "hq"), [siteCode]);
 
-  useEffect(() => {
-    if (!photo) return setPreview(null);
-    const u = URL.createObjectURL(photo);
-    setPreview(u);
-    return () => URL.revokeObjectURL(u);
-  }, [photo]);
+  const mediaRef = useRef(media);
+  mediaRef.current = media;
+  useEffect(() => () => mediaRef.current.forEach((m) => URL.revokeObjectURL(m.url)), []);
 
-  const progress = (photo ? 40 : 0) + (text.trim() || rec.file ? 40 : 0) + (area ? 10 : 0) + (name || phone ? 10 : 0);
+  const addFiles = async (list: FileList | null) => {
+    if (!list?.length) return;
+    setFileErr("");
+    const room = MAX_ATTACHMENTS - media.length;
+    const picked = [...list].map(withType);
+    if (picked.length > room) setFileErr(t("tooManyFiles", { n: MAX_ATTACHMENTS }));
+    const ok: { file: File; url: string }[] = [];
+    for (const raw of picked.slice(0, Math.max(0, room))) {
+      const problem = fileProblem(raw);
+      const k = mediaKind(raw);
+      if (problem === "type" || k === "audio") {
+        if (k === "audio") {
+          rec.useFile(raw);
+          continue;
+        }
+        setFileErr(t("badType", { name: raw.name }));
+        continue;
+      }
+      const f = k === "image" ? await shrinkImage(raw) : raw;
+      if (fileProblem(f) === "size") {
+        setFileErr(t("tooBig", { name: raw.name, mb: LIMIT_MB[k!] }));
+        continue;
+      }
+      ok.push({ file: f, url: URL.createObjectURL(f) });
+    }
+    setMedia((m) => [...m, ...ok]);
+  };
+
+  const removeAt = (i: number) =>
+    setMedia((m) => {
+      URL.revokeObjectURL(m[i].url);
+      return m.filter((_, j) => j !== i);
+    });
+
+  const pickAudio = (f: File | undefined) => {
+    if (!f) return;
+    const file = withType(f);
+    if (mediaKind(file) !== "audio") return setFileErr(t("badType", { name: f.name }));
+    if (fileProblem(file) === "size") return setFileErr(t("tooBig", { name: f.name, mb: LIMIT_MB.audio }));
+    setFileErr("");
+    rec.useFile(file);
+  };
+
+  const progress = (media.length ? 40 : 0) + (text.trim() || rec.file ? 40 : 0) + (area ? 10 : 0) + (name || phone ? 10 : 0);
 
   const send = async () => {
-    if (!photo && !text.trim() && !rec.file) return setErr(t("needSomething"));
+    if (!media.length && !text.trim() && !rec.file) return setErr(t("needSomething"));
     setErr("");
     setBusy(true);
     try {
@@ -98,11 +141,14 @@ export function PublicReport({ siteCode }: { siteCode: string }) {
       if (name) fd.set("name", name);
       if (phone && updates) fd.set("phone", phone);
       if (photo) fd.set("photo", photo);
+      for (const m of media) if (m.file !== photo) fd.append("files", m.file);
       if (rec.file) fd.set("audio", rec.file);
       setSent(await post<Sent>("/public/reports", fd));
       scrollTo({ top: 0 });
     } catch (e) {
-      setErr(e instanceof ApiError && e.status === 429 ? t("tooMany") : (e as Error).message);
+      setErr(
+        e instanceof ApiError && e.status === 429 ? t("tooMany") : e instanceof ApiError && e.status === 413 ? t("tooBigAll") : (e as Error).message,
+      );
     } finally {
       setBusy(false);
     }
@@ -110,7 +156,8 @@ export function PublicReport({ siteCode }: { siteCode: string }) {
 
   const again = () => {
     setSent(null);
-    setPhoto(null);
+    media.forEach((m) => URL.revokeObjectURL(m.url));
+    setMedia([]);
     setText("");
     setDanger(false);
     rec.reset();
@@ -241,34 +288,67 @@ export function PublicReport({ siteCode }: { siteCode: string }) {
                     <p className="small muted">{t("q1s")}</p>
                   </div>
                 </div>
-                <div className="drop">
-                  {preview && (
-                    <div className="drop-preview">
-                      <div className="photo" style={{ height: "100%" }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={preview} alt="" />
-                      </div>
-                      <button className="drop-x" aria-label={t("removePhoto")} onClick={() => setPhoto(null)}>
-                        ✕
-                      </button>
-                      <span className="drop-ok">✓ {t("photoAdded")}</span>
+                <div className={media.length ? "drop" : "drop drop-empty"}>
+                  {media.length > 0 && (
+                    <div className="media-grid">
+                      {media.map((m, i) => {
+                        const k = mediaKind(m.file);
+                        return (
+                          <div className="media-item" key={m.url}>
+                            {k === "image" ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={m.url} alt="" />
+                            ) : k === "video" ? (
+                              <video src={m.url} muted playsInline preload="metadata" controls />
+                            ) : (
+                              <div className="media-doc">
+                                <Icon name="file" size={22} />
+                                <span>{m.file.name}</span>
+                              </div>
+                            )}
+                            <button className="drop-x" type="button" aria-label={t("removeFile", { name: m.file.name })} onClick={() => removeAt(i)}>
+                              ✕
+                            </button>
+                          </div>
+                        );
+                      })}
+                      <span className="drop-ok">✓ {t("filesAdded", { n: media.length })}</span>
                     </div>
                   )}
                   <div className="drop-actions">
-                    <button className="tile" type="button" onClick={() => camIn.current?.click()}>
+                    <button className="tile" type="button" onClick={() => camIn.current?.click()} disabled={media.length >= MAX_ATTACHMENTS}>
                       <Icon name="camera" size={22} />
                       <b>{t("take")}</b>
                       <span>{t("takeS")}</span>
                     </button>
-                    <button className="tile" type="button" onClick={() => fileIn.current?.click()}>
+                    <button className="tile" type="button" onClick={() => vidIn.current?.click()} disabled={media.length >= MAX_ATTACHMENTS}>
+                      <Icon name="video" size={22} />
+                      <b>{t("takeVideo")}</b>
+                      <span>{t("takeVideoS")}</span>
+                    </button>
+                    <button className="tile" type="button" onClick={() => fileIn.current?.click()} disabled={media.length >= MAX_ATTACHMENTS}>
                       <Icon name="image" size={22} />
                       <b>{t("choose")}</b>
-                      <span>{t("chooseS")}</span>
+                      <span>{t("chooseS", { n: MAX_ATTACHMENTS })}</span>
                     </button>
                   </div>
-                  <input ref={camIn} type="file" accept="image/*" capture="environment" hidden onChange={(e) => e.target.files?.[0] && setPhoto(e.target.files[0])} />
-                  <input ref={fileIn} type="file" accept="image/jpeg,image/png,image/webp" hidden data-testid="public-photo" onChange={(e) => e.target.files?.[0] && setPhoto(e.target.files[0])} />
+                  <input ref={camIn} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} />
+                  <input ref={vidIn} type="file" accept="video/*" capture="environment" hidden onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} />
+                  <input
+                    ref={fileIn}
+                    type="file"
+                    multiple
+                    accept="image/*,video/*,application/pdf,.heic,.heif,.mov"
+                    hidden
+                    data-testid="public-photo"
+                    onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }}
+                  />
                 </div>
+                {fileErr && (
+                  <p className="err small mt" role="alert" aria-live="polite">
+                    {fileErr}
+                  </p>
+                )}
               </section>
 
               <section className="pub-card">
@@ -280,21 +360,46 @@ export function PublicReport({ siteCode }: { siteCode: string }) {
                   </div>
                 </div>
                 <div className="voice">
-                  <button className="voice-btn" aria-label={rec.state === "recording" ? t("stop") : t("record")} onClick={rec.state === "recording" ? rec.stop : rec.start}>
+                  <button className="voice-btn" type="button" aria-label={rec.state === "recording" ? t("stop") : t("record")} onClick={rec.state === "recording" ? rec.stop : rec.start}>
                     <Icon name={rec.state === "recording" ? "stop" : "mic"} size={20} />
                   </button>
                   <div className="voice-mid">
                     <Wave live={rec.state === "recording"} />
                     <div className="small muted" aria-live="polite">
-                      {rec.state === "idle" ? t("record") : rec.state === "blocked" ? tr("report.micBlocked") : t("voiceNote", { s: fmtSecs(rec.secs) })}
+                      {rec.state === "idle"
+                        ? t("record")
+                        : rec.state === "blocked"
+                          ? t("micBlocked")
+                          : rec.state === "insecure"
+                            ? t("micInsecure")
+                            : rec.state === "nomic"
+                              ? t("micMissing")
+                            : rec.state === "ready" && rec.secs === 0
+                              ? t("voiceFile", { name: rec.file?.name ?? "" })
+                              : t("voiceNote", { s: fmtSecs(rec.secs) })}
                     </div>
                   </div>
-                  {rec.state === "ready" && (
-                    <button className="btn ghost sm" onClick={rec.reset}>
+                  {rec.state === "ready" ? (
+                    <button className="btn ghost sm" type="button" onClick={rec.reset}>
                       {t("recordAgain")}
                     </button>
+                  ) : (
+                    rec.state !== "recording" && (
+                      <button className="btn ghost sm" type="button" onClick={() => audioIn.current?.click()}>
+                        <Icon name="upload" /> {t("uploadVoice")}
+                      </button>
+                    )
                   )}
+                  <input
+                    ref={audioIn}
+                    type="file"
+                    accept="audio/*,.m4a,.aac,.amr,.opus,.ogg,.mp3,.wav"
+                    hidden
+                    data-testid="public-audio"
+                    onChange={(e) => { pickAudio(e.target.files?.[0]); e.target.value = ""; }}
+                  />
                 </div>
+                {rec.file && rec.state === "ready" && <AudioPreview file={rec.file} />}
                 <div className="or">
                   <span>{t("orType")}</span>
                 </div>
@@ -385,4 +490,14 @@ export function PublicReport({ siteCode }: { siteCode: string }) {
       </div>
     </PublicShell>
   );
+}
+
+function AudioPreview({ file }: { file: File }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    const u = URL.createObjectURL(file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
+  return url ? <audio className="voice-preview" src={url} controls preload="metadata" /> : null;
 }
