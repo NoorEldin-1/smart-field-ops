@@ -18,7 +18,7 @@ from app.providers.claude import TRIAGE_SYSTEM, AiTriage, fields_to_dict
 log = logging.getLogger("ai.openai")
 
 TRIAGE_MODEL = os.getenv("AI_OPENAI_TRIAGE_MODEL", "gpt-5.4-mini")
-WRITE_MODEL = os.getenv("AI_OPENAI_WRITE_MODEL", "gpt-5.4-nano")
+WRITE_MODEL = os.getenv("AI_OPENAI_WRITE_MODEL", "gpt-5.4-mini")
 EFFORT = os.getenv("AI_OPENAI_EFFORT", "low")
 
 
