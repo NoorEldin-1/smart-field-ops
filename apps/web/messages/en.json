@@ -37,13 +37,52 @@
     "languageShort": "ع",
     "notifications": "Notifications"
   },
-  "priority": { "CRITICAL": "Critical", "HIGH": "High", "MEDIUM": "Medium", "LOW": "Low" },
-  "trade": { "ELECTRICAL": "Electrical", "HVAC": "HVAC", "PLUMBING": "Plumbing", "GENERAL": "General" },
-  "status": { "OPEN": "Open", "PARTS_READY": "Parts ready", "IN_PROGRESS": "In progress", "RESOLVED": "Resolved" },
-  "source": { "PERSON": "Worker report", "SENSOR": "Sensor", "PUBLIC": "Public form" },
-  "stock": { "IN_STOCK": "In stock", "PARTIAL": "Partial", "OUT_OF_STOCK": "Out of stock" },
-  "lang": { "auto": "Auto", "ar": "العربية", "en": "English", "ur": "اردو", "hi": "हिन्दी", "tl": "Tagalog", "bn": "বাংলা" },
-  "langName": { "auto": "Auto", "ar": "Arabic", "en": "English", "ur": "Urdu", "hi": "Hindi", "tl": "Tagalog", "bn": "Bengali" },
+  "priority": {
+    "CRITICAL": "Critical",
+    "HIGH": "High",
+    "MEDIUM": "Medium",
+    "LOW": "Low"
+  },
+  "trade": {
+    "ELECTRICAL": "Electrical",
+    "HVAC": "HVAC",
+    "PLUMBING": "Plumbing",
+    "GENERAL": "General"
+  },
+  "status": {
+    "OPEN": "Open",
+    "PARTS_READY": "Parts ready",
+    "IN_PROGRESS": "In progress",
+    "RESOLVED": "Resolved"
+  },
+  "source": {
+    "PERSON": "Worker report",
+    "SENSOR": "Sensor",
+    "PUBLIC": "Public form"
+  },
+  "stock": {
+    "IN_STOCK": "In stock",
+    "PARTIAL": "Partial",
+    "OUT_OF_STOCK": "Out of stock"
+  },
+  "lang": {
+    "auto": "Auto",
+    "ar": "العربية",
+    "en": "English",
+    "ur": "اردو",
+    "hi": "हिन्दी",
+    "tl": "Tagalog",
+    "bn": "বাংলা"
+  },
+  "langName": {
+    "auto": "Auto",
+    "ar": "Arabic",
+    "en": "English",
+    "ur": "Urdu",
+    "hi": "Hindi",
+    "tl": "Tagalog",
+    "bn": "Bengali"
+  },
   "time": {
     "left": "{time} left",
     "overdue": "{time} overdue",
@@ -236,14 +275,14 @@
     "unassigned": "Nobody available",
     "corrected": "Corrected",
     "approved": "AI result approved",
-    "status.PARTS_READY": "Parts ready",
-    "status.IN_PROGRESS": "Work started",
-    "status.RESOLVED": "Resolved",
-    "hold.expired": "Parts hold expired",
-    "sla.warning": "Half the response time used",
-    "sla.breached": "Response time breached",
-    "purchase.APPROVED": "Purchase approved",
-    "purchase.REJECTED": "Purchase rejected"
+    "status_PARTS_READY": "Parts ready",
+    "status_IN_PROGRESS": "Work started",
+    "status_RESOLVED": "Resolved",
+    "hold_expired": "Parts hold expired",
+    "sla_warning": "Half the response time used",
+    "sla_breached": "Response time breached",
+    "purchase_APPROVED": "Purchase approved",
+    "purchase_REJECTED": "Purchase rejected"
   },
   "correction": {
     "title": "Correct the AI",
@@ -384,7 +423,12 @@
       "Supervisor": "Supervisor",
       "Duty manager": "Duty manager"
     },
-    "channel": { "WHATSAPP": "WhatsApp", "SMS": "SMS", "EMAIL": "Email", "DASHBOARD": "Dashboard" }
+    "channel": {
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS",
+      "EMAIL": "Email",
+      "DASHBOARD": "Dashboard"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -409,23 +453,23 @@
     "units": "units",
     "fraction": "of the window",
     "k": {
-      "sla.CRITICAL.minutes": "Critical",
-      "sla.HIGH.minutes": "High",
-      "sla.MEDIUM.minutes": "Medium",
-      "sla.LOW.minutes": "Low",
-      "hold.hours": "Parts hold expires after",
-      "stock.lowAt": "Low stock at or below",
-      "triage.reviewBelow": "Needs review below confidence",
-      "match.acceptAt": "Part match accepted from",
-      "escalation.supervisorAt": "Tell the supervisor at",
-      "escalation.managerAt": "Tell the duty manager at"
+      "sla_CRITICAL_minutes": "Critical",
+      "sla_HIGH_minutes": "High",
+      "sla_MEDIUM_minutes": "Medium",
+      "sla_LOW_minutes": "Low",
+      "hold_hours": "Parts hold expires after",
+      "stock_lowAt": "Low stock at or below",
+      "triage_reviewBelow": "Needs review below confidence",
+      "match_acceptAt": "Part match accepted from",
+      "escalation_supervisorAt": "Tell the supervisor at",
+      "escalation_managerAt": "Tell the duty manager at"
     },
     "where": {
       "sla": "Sets each ticket's deadline",
-      "hold.hours": "Storehouse holds on open tickets",
-      "stock.lowAt": "Low-stock flag",
-      "triage.reviewBelow": "Approvals · low confidence",
-      "match.acceptAt": "Catalogue matching",
+      "hold_hours": "Storehouse holds on open tickets",
+      "stock_lowAt": "Low-stock flag",
+      "triage_reviewBelow": "Approvals · low confidence",
+      "match_acceptAt": "Catalogue matching",
       "escalation": "Dashboard messages"
     },
     "invalid": "Must be between {min} and {max}",
@@ -522,5 +566,7 @@
     "nothing": "Nothing found",
     "nothingHint": "Try a ticket number or a site."
   },
-  "kit": { "title": "Component kit" }
+  "kit": {
+    "title": "Component kit"
+  }
 }

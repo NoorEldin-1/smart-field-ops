@@ -1,9 +1,9 @@
 export interface BriefingFacts {
   criticalOpen: number;
   activeTickets: number;
-  atRisk: { code: string; minutesLeft: number; site: string }[];
+  atRisk: { code: string; minutesLeft: number; site: string; siteAr: string }[];
   breached: number;
-  shortfalls: { sku: string; name: string; qty: number }[];
+  shortfalls: { sku: string; name: string; nameAr: string; qty: number }[];
   needsReview: number;
   unassigned: number;
 }
@@ -18,7 +18,9 @@ export function numbersAllowed(text: string, facts: BriefingFacts): boolean {
     else if (v && typeof v === "object") Object.values(v).forEach(walk);
   };
   walk(facts);
-  return (text.match(/\d+(\.\d+)?/g) ?? []).every((n) => allowed.has(n));
+  // Arabic-Indic digits count as the same numbers.
+  const western = text.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+  return (western.match(/\d+(\.\d+)?/g) ?? []).every((n) => allowed.has(n));
 }
 
 export function templateBriefing(f: BriefingFacts): string {
@@ -34,5 +36,18 @@ export function templateBriefing(f: BriefingFacts): string {
   if (f.shortfalls.length) s.push(`Parts to buy: ${f.shortfalls.map((p) => `${p.qty}× ${p.name}`).join(", ")}.`);
   else if (f.needsReview) s.push(`${f.needsReview} ticket${f.needsReview === 1 ? " needs" : "s need"} a supervisor's review.`);
   else s.push("No parts shortfalls.");
+  return s.join(" ");
+}
+
+/** Arabic version of the rule briefing; same facts, same numbers. */
+export function templateBriefingAr(f: BriefingFacts): string {
+  const s: string[] = [];
+  s.push(f.criticalOpen > 0 ? `${f.criticalOpen} من البلاغات الحرجة مفتوحة من أصل ${f.activeTickets} بلاغًا نشطًا.` : `لا توجد بلاغات حرجة مفتوحة، وعدد البلاغات النشطة ${f.activeTickets}.`);
+  if (f.atRisk.length) s.push(`البلاغ ${f.atRisk[0].code} في ${f.atRisk[0].siteAr} بقي له ${f.atRisk[0].minutesLeft} دقيقة للاستجابة.`);
+  else if (f.breached) s.push(`${f.breached} من البلاغات تجاوزت زمن الاستجابة.`);
+  else s.push("كل البلاغات النشطة داخل زمن الاستجابة.");
+  if (f.shortfalls.length) s.push(`قطع يجب شراؤها: ${f.shortfalls.map((p) => `${p.qty}× ${p.nameAr}`).join("، ")}.`);
+  else if (f.needsReview) s.push(`${f.needsReview} من البلاغات تحتاج مراجعة المشرف.`);
+  else s.push("لا يوجد نقص في القطع.");
   return s.join(" ");
 }

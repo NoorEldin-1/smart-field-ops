@@ -22,7 +22,7 @@ test("demo report (Urdu breaker) becomes a critical electrical ticket with parts
 test("an empty report asks for something", async ({ page }) => {
   await page.goto("/en/report");
   await page.getByRole("button", { name: "Send report" }).click();
-  await expect(page.getByRole("alert")).toContainText("Add a photo or a few words");
+  await expect(page.locator("p.err")).toContainText("Add a photo or a few words");
 });
 
 test("Arabic screen is right-to-left", async ({ page }) => {

@@ -151,7 +151,7 @@ export function ReportPage() {
                   <Icon name="mic" />
                 </button>
               )}
-              <Wave live={rec.state === "recording"} />
+              <Wave n={30} live={rec.state === "recording"} />
               <span className="code">{rec.state === "idle" ? "0:00" : fmtSecs(rec.secs)}</span>
             </div>
             <div className="small muted" aria-live="polite">

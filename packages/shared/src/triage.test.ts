@@ -18,3 +18,14 @@ describe("TriageResult", () => {
     expect(reconcileCategory(TriageResult.parse(base)).category).toBe("HVAC");
   });
 });
+
+describe("TriageResult from the Python service", () => {
+  it("accepts null for optional fields (Pydantic sends None as null)", () => {
+    const base = {
+      language: "en", titleEn: "t", titleAr: "t", descriptionEn: "d", descriptionAr: "d",
+      category: "ELECTRICAL", priority: "HIGH", confidence: 0.5,
+      form: { template: "FORM_ELECTRICAL_V1", fields: {} }, parts: [], source: "rules",
+    };
+    expect(TriageResult.safeParse({ ...base, reason: null, steps: null }).success).toBe(true);
+  });
+});

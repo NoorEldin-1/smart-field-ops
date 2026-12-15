@@ -9,15 +9,19 @@ router = APIRouter()
 PROVIDER_NAMES = re.compile(r"claude|anthropic|openai|gpt|whisper", re.IGNORECASE)
 
 SYSTEM = """You write the operations briefing for a facilities-management supervisor.
-Write exactly 3 short sentences in plain English from the facts JSON. Lead with what needs action now.
-Use only numbers, codes and names that appear in the facts. Never add a number, a date or a promise.
+Write exactly 3 short sentences in plain {language} from the facts JSON. Lead with what needs action now.
+Use only numbers, codes and names that appear in the facts, written with Western digits (0-9).
+Never add a number, a date or a promise.
 Do not mention yourself or any software."""
 
 
 @router.post("/briefing")
 async def briefing(facts: dict) -> dict:
+    language = "Arabic" if facts.pop("language", "en") == "ar" else "English"
     try:
-        text = await get_provider().write(system=SYSTEM, prompt=json.dumps(facts, ensure_ascii=False), max_tokens=300)
+        text = await get_provider().write(
+            system=SYSTEM.format(language=language), prompt=json.dumps(facts, ensure_ascii=False), max_tokens=300
+        )
     except NotAvailable:
         return {"text": "", "source": "rules"}
     if not text or PROVIDER_NAMES.search(text):

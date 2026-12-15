@@ -1,8 +1,8 @@
-import { numbersAllowed, templateBriefing } from "./facts";
+import { numbersAllowed, templateBriefing, templateBriefingAr } from "./facts";
 
 const facts = {
-  criticalOpen: 2, activeTickets: 7, atRisk: [{ code: "TKT-2026-005", minutesLeft: 12, site: "Khobar Data Center" }],
-  breached: 0, shortfalls: [{ sku: "HV-CDP-01", name: "Condensate Pump", qty: 1 }], needsReview: 1, unassigned: 0,
+  criticalOpen: 2, activeTickets: 7, atRisk: [{ code: "TKT-2026-005", minutesLeft: 12, site: "Khobar Data Center", siteAr: "مركز بيانات الخبر" }],
+  breached: 0, shortfalls: [{ sku: "HV-CDP-01", name: "Condensate Pump", nameAr: "مضخة تصريف", qty: 1 }], needsReview: 1, unassigned: 0,
 };
 
 describe("briefing checks", () => {
@@ -14,5 +14,10 @@ describe("briefing checks", () => {
   });
   it("the template only uses fact numbers", () => {
     expect(numbersAllowed(templateBriefing(facts), facts)).toBe(true);
+    expect(numbersAllowed(templateBriefingAr(facts), facts)).toBe(true);
+  });
+  it("reads Arabic-Indic digits as the same numbers", () => {
+    expect(numbersAllowed("٢ بلاغات حرجة", facts)).toBe(true);
+    expect(numbersAllowed("٣ بلاغات حرجة", facts)).toBe(false);
   });
 });

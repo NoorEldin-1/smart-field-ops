@@ -1,12 +1,12 @@
-import { Controller, Get, Injectable, Logger } from "@nestjs/common";
+import { Controller, Get, Injectable, Logger, Query } from "@nestjs/common";
 import { PrismaService } from "../prisma.service";
 import { AiClient } from "../triage/ai-client";
-import { BriefingFacts, numbersAllowed, templateBriefing } from "./facts";
+import { BriefingFacts, numbersAllowed, templateBriefing, templateBriefingAr } from "./facts";
 
 @Injectable()
 export class BriefingService {
   private readonly log = new Logger(BriefingService.name);
-  private cache: { at: number; value: unknown } | null = null;
+  private cache = new Map<string, { at: number; value: unknown }>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -20,12 +20,12 @@ export class BriefingService {
     });
     const waiting = active.filter((t) => !t.respondedAt);
     const minutesLeft = (d: Date) => Math.round((d.getTime() - now.getTime()) / 60_000);
-    const shortMap = new Map<string, { sku: string; name: string; qty: number }>();
+    const shortMap = new Map<string, { sku: string; name: string; nameAr: string; qty: number }>();
     for (const t of active)
       for (const p of t.parts)
         if (p.reserved < p.qty) {
           const key = p.part?.sku ?? p.search;
-          const e = shortMap.get(key) ?? { sku: p.part?.sku ?? "", name: p.part?.nameEn ?? p.search, qty: 0 };
+          const e = shortMap.get(key) ?? { sku: p.part?.sku ?? "", name: p.part?.nameEn ?? p.search, nameAr: p.part?.nameAr ?? p.search, qty: 0 };
           e.qty += p.qty - p.reserved;
           shortMap.set(key, e);
         }
@@ -36,7 +36,7 @@ export class BriefingService {
         .filter((t) => t.slaDueAt > now)
         .sort((a, b) => a.slaDueAt.getTime() - b.slaDueAt.getTime())
         .slice(0, 3)
-        .map((t) => ({ code: t.code, minutesLeft: minutesLeft(t.slaDueAt), site: t.site.nameEn })),
+        .map((t) => ({ code: t.code, minutesLeft: minutesLeft(t.slaDueAt), site: t.site.nameEn, siteAr: t.site.nameAr })),
       breached: waiting.filter((t) => t.slaDueAt <= now).length,
       shortfalls: [...shortMap.values()].slice(0, 4),
       needsReview: active.filter((t) => t.needsReview).length,
@@ -44,13 +44,14 @@ export class BriefingService {
     };
   }
 
-  async get() {
-    if (this.cache && Date.now() - this.cache.at < 60_000) return this.cache.value;
+  async get(lang: "en" | "ar" = "en") {
+    const hit = this.cache.get(lang);
+    if (hit && Date.now() - hit.at < 60_000) return hit.value;
     const facts = await this.facts();
-    let text = templateBriefing(facts);
+    let text = lang === "ar" ? templateBriefingAr(facts) : templateBriefing(facts);
     let source = "rules";
     try {
-      const r = await this.ai.briefing(facts);
+      const r = await this.ai.briefing({ ...facts, language: lang });
       if (r.source === "ai" && r.text && numbersAllowed(r.text, facts)) {
         text = r.text;
         source = "ai";
@@ -60,16 +61,16 @@ export class BriefingService {
     }
     const needs = [
       ...facts.atRisk.filter((r) => r.minutesLeft <= 15).map((r) => ({ kind: "sla", code: r.code, minutesLeft: r.minutesLeft })),
-      ...facts.shortfalls.map((s) => ({ kind: "buy", sku: s.sku, name: s.name, qty: s.qty })),
+      ...facts.shortfalls.map((s) => ({ kind: "buy", sku: s.sku, name: lang === "ar" ? s.nameAr : s.name, qty: s.qty })),
       ...(facts.needsReview ? [{ kind: "review", count: facts.needsReview }] : []),
     ];
     const value = { text, needs, facts, source, at: new Date().toISOString() };
-    this.cache = { at: Date.now(), value };
+    this.cache.set(lang, { at: Date.now(), value });
     return value;
   }
 
   invalidate() {
-    this.cache = null;
+    this.cache.clear();
   }
 }
 
@@ -81,8 +82,8 @@ export class BriefingController {
   ) {}
 
   @Get("briefing")
-  get() {
-    return this.briefing.get();
+  get(@Query("lang") lang?: string) {
+    return this.briefing.get(lang === "ar" ? "ar" : "en");
   }
 
   @Get("ai/health")

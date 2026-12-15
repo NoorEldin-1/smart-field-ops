@@ -126,7 +126,7 @@ export function SettingsPage() {
                 {g.keys.map(([k, unit]) => (
                   <div key={k}>
                     <label className="field row between" style={{ gap: 8 }}>
-                      <span style={{ display: "inline" }}>{t(`k.${k}` as "k.hold.hours")}</span>
+                      <span style={{ display: "inline" }}>{t(`k.${k.replace(/\./g, "_")}` as "k.hold_hours")}</span>
                       <span className="row" style={{ gap: 4 }}>
                         <input
                           className="input-num"
@@ -144,7 +144,7 @@ export function SettingsPage() {
                       </span>
                     </label>
                     <div id={`w-${k}`} className="small muted" style={{ marginTop: 3 }}>
-                      {t(`where.${whereKey(k)}` as "where.sla")} · {String(DEFAULT_SETTINGS[k] ?? "")}
+                      {t(`where.${whereKey(k).replace(/\./g, "_")}` as "where.sla")} · {String(DEFAULT_SETTINGS[k] ?? "")}
                     </div>
                     {err[k] && (
                       <div className="err small" role="alert">

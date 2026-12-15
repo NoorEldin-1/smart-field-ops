@@ -340,7 +340,7 @@ function TicketView({ code, onClose }: { code: string; onClose: () => void }) {
             <div className="tl mt">
               {(t.events ?? []).map((e) => (
                 <div key={e.id} className={e.type === "triaged" ? "ai" : e.type.startsWith("sla") || e.type === "unassigned" ? "crit" : ""}>
-                  {tr.has(`events.${e.type}`) ? tr(`events.${e.type}` as never) : e.type} · {fmtTime(e.createdAt, locale)} · {e.actor === "AI model" ? tr("common.aiModel") : e.actor === "Rules" ? tr("common.rules") : e.actor}
+                  {tr.has(`events.${e.type.replace(/\./g, "_")}`) ? tr(`events.${e.type.replace(/\./g, "_")}` as never) : e.type} · {fmtTime(e.createdAt, locale)} · {e.actor === "AI model" ? tr("common.aiModel") : e.actor === "Rules" ? tr("common.rules") : e.actor}
                 </div>
               ))}
             </div>

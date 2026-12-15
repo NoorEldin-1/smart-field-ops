@@ -37,13 +37,52 @@
     "languageShort": "EN",
     "notifications": "الإشعارات"
   },
-  "priority": { "CRITICAL": "حرج", "HIGH": "عالٍ", "MEDIUM": "متوسط", "LOW": "منخفض" },
-  "trade": { "ELECTRICAL": "كهرباء", "HVAC": "تكييف وتبريد", "PLUMBING": "سباكة", "GENERAL": "صيانة عامة" },
-  "status": { "OPEN": "مفتوح", "PARTS_READY": "القطع جاهزة", "IN_PROGRESS": "قيد التنفيذ", "RESOLVED": "تم الحل" },
-  "source": { "PERSON": "بلاغ عامل", "SENSOR": "حساس", "PUBLIC": "النموذج العام" },
-  "stock": { "IN_STOCK": "متوفر", "PARTIAL": "متوفر جزئيًا", "OUT_OF_STOCK": "غير متوفر" },
-  "lang": { "auto": "تلقائي", "ar": "العربية", "en": "English", "ur": "اردو", "hi": "हिन्दी", "tl": "Tagalog", "bn": "বাংলা" },
-  "langName": { "auto": "تلقائي", "ar": "العربية", "en": "الإنجليزية", "ur": "الأردية", "hi": "الهندية", "tl": "التاغالوغية", "bn": "البنغالية" },
+  "priority": {
+    "CRITICAL": "حرج",
+    "HIGH": "عالٍ",
+    "MEDIUM": "متوسط",
+    "LOW": "منخفض"
+  },
+  "trade": {
+    "ELECTRICAL": "كهرباء",
+    "HVAC": "تكييف وتبريد",
+    "PLUMBING": "سباكة",
+    "GENERAL": "صيانة عامة"
+  },
+  "status": {
+    "OPEN": "مفتوح",
+    "PARTS_READY": "القطع جاهزة",
+    "IN_PROGRESS": "قيد التنفيذ",
+    "RESOLVED": "تم الحل"
+  },
+  "source": {
+    "PERSON": "بلاغ عامل",
+    "SENSOR": "حساس",
+    "PUBLIC": "النموذج العام"
+  },
+  "stock": {
+    "IN_STOCK": "متوفر",
+    "PARTIAL": "متوفر جزئيًا",
+    "OUT_OF_STOCK": "غير متوفر"
+  },
+  "lang": {
+    "auto": "تلقائي",
+    "ar": "العربية",
+    "en": "English",
+    "ur": "اردو",
+    "hi": "हिन्दी",
+    "tl": "Tagalog",
+    "bn": "বাংলা"
+  },
+  "langName": {
+    "auto": "تلقائي",
+    "ar": "العربية",
+    "en": "الإنجليزية",
+    "ur": "الأردية",
+    "hi": "الهندية",
+    "tl": "التاغالوغية",
+    "bn": "البنغالية"
+  },
   "time": {
     "left": "متبقٍّ {time}",
     "overdue": "متأخر {time}",
@@ -236,14 +275,14 @@
     "unassigned": "لا يوجد فني متاح",
     "corrected": "تم التصحيح",
     "approved": "اعتُمدت نتيجة الذكاء الاصطناعي",
-    "status.PARTS_READY": "القطع جاهزة",
-    "status.IN_PROGRESS": "بدأ العمل",
-    "status.RESOLVED": "تم الحل",
-    "hold.expired": "انتهى حجز القطع",
-    "sla.warning": "انقضى نصف زمن الاستجابة",
-    "sla.breached": "تجاوز زمن الاستجابة",
-    "purchase.APPROVED": "اعتُمد الشراء",
-    "purchase.REJECTED": "رُفض الشراء"
+    "status_PARTS_READY": "القطع جاهزة",
+    "status_IN_PROGRESS": "بدأ العمل",
+    "status_RESOLVED": "تم الحل",
+    "hold_expired": "انتهى حجز القطع",
+    "sla_warning": "انقضى نصف زمن الاستجابة",
+    "sla_breached": "تجاوز زمن الاستجابة",
+    "purchase_APPROVED": "اعتُمد الشراء",
+    "purchase_REJECTED": "رُفض الشراء"
   },
   "correction": {
     "title": "تصحيح الذكاء الاصطناعي",
@@ -384,7 +423,12 @@
       "Supervisor": "المشرف",
       "Duty manager": "المدير المناوب"
     },
-    "channel": { "WHATSAPP": "واتساب", "SMS": "رسالة نصية", "EMAIL": "بريد إلكتروني", "DASHBOARD": "لوحة التحكم" }
+    "channel": {
+      "WHATSAPP": "واتساب",
+      "SMS": "رسالة نصية",
+      "EMAIL": "بريد إلكتروني",
+      "DASHBOARD": "لوحة التحكم"
+    }
   },
   "settings": {
     "title": "الإعدادات",
@@ -409,23 +453,23 @@
     "units": "وحدات",
     "fraction": "من المدة",
     "k": {
-      "sla.CRITICAL.minutes": "حرج",
-      "sla.HIGH.minutes": "عالٍ",
-      "sla.MEDIUM.minutes": "متوسط",
-      "sla.LOW.minutes": "منخفض",
-      "hold.hours": "ينتهي حجز القطع بعد",
-      "stock.lowAt": "مخزون منخفض عند أو أقل من",
-      "triage.reviewBelow": "يحتاج مراجعة تحت ثقة",
-      "match.acceptAt": "يُقبل تطابق القطعة من",
-      "escalation.supervisorAt": "إبلاغ المشرف عند",
-      "escalation.managerAt": "إبلاغ المدير المناوب عند"
+      "sla_CRITICAL_minutes": "حرج",
+      "sla_HIGH_minutes": "عالٍ",
+      "sla_MEDIUM_minutes": "متوسط",
+      "sla_LOW_minutes": "منخفض",
+      "hold_hours": "ينتهي حجز القطع بعد",
+      "stock_lowAt": "مخزون منخفض عند أو أقل من",
+      "triage_reviewBelow": "يحتاج مراجعة تحت ثقة",
+      "match_acceptAt": "يُقبل تطابق القطعة من",
+      "escalation_supervisorAt": "إبلاغ المشرف عند",
+      "escalation_managerAt": "إبلاغ المدير المناوب عند"
     },
     "where": {
       "sla": "يحدد موعد كل بلاغ",
-      "hold.hours": "حجوزات المستودع للبلاغات المفتوحة",
-      "stock.lowAt": "علامة المخزون المنخفض",
-      "triage.reviewBelow": "الموافقات · ثقة منخفضة",
-      "match.acceptAt": "مطابقة الدليل",
+      "hold_hours": "حجوزات المستودع للبلاغات المفتوحة",
+      "stock_lowAt": "علامة المخزون المنخفض",
+      "triage_reviewBelow": "الموافقات · ثقة منخفضة",
+      "match_acceptAt": "مطابقة الدليل",
       "escalation": "رسائل لوحة التحكم"
     },
     "invalid": "يجب أن تكون بين {min} و{max}",
@@ -522,5 +566,7 @@
     "nothing": "لا نتائج",
     "nothingHint": "جرّبوا رقم بلاغ أو اسم موقع."
   },
-  "kit": { "title": "مكوّنات الواجهة" }
+  "kit": {
+    "title": "مكوّنات الواجهة"
+  }
 }

@@ -14,8 +14,14 @@ const problems = flat(en)
   .filter(([k]) => !arMap.has(k) || String(arMap.get(k)).trim() === "")
   .map(([k]) => k);
 const extra = [...arMap.keys()].filter((k) => !new Map(flat(en)).has(k));
+// next-intl reads a dot as nesting, so a key that contains a dot can never be found.
+const dotted = [];
+const walk = (o, p = "") => Object.entries(o).forEach(([k, v]) => (k.includes(".") && dotted.push(p + k), v && typeof v === "object" && walk(v, `${p}${k}/`)));
+walk(en);
+walk(ar);
 
-if (problems.length || extra.length) {
+if (problems.length || extra.length || dotted.length) {
+  if (dotted.length) console.error(`Keys must not contain a dot (${dotted.length}):\n  ${dotted.join("\n  ")}`);
   if (problems.length) console.error(`Missing or empty Arabic strings (${problems.length}):\n  ${problems.join("\n  ")}`);
   if (extra.length) console.error(`Arabic keys with no English source (${extra.length}):\n  ${extra.join("\n  ")}`);
   process.exit(1);

@@ -21,7 +21,7 @@ export function CommandCenter() {
   const open = useOpenTicket();
   const { data: tickets } = useSWR<TicketDto[]>("/tickets?active=true");
   const { data: stats } = useSWR<Stats>("/stats/triage");
-  const { data: brief } = useSWR<Briefing>("/briefing");
+  const { data: brief } = useSWR<Briefing>(`/briefing?lang=${locale}`);
   const { data: picks } = useSWR<PickCard[]>("/store/picklist");
   const { data: prs } = useSWR<PurchaseRequest[]>("/purchase-requests");
   const { data: parts } = useSWR<StockPart[]>("/store/parts");

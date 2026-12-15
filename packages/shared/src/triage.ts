@@ -30,8 +30,8 @@ export const TriageResult = z.object({
   form: TriageForm,
   parts: z.array(PredictedPart).max(8),
   source: z.enum(["ai", "rules"]),
-  reason: z.string().optional(),
-  steps: z.array(TriageStep).optional(),
+  reason: z.string().nullish(),
+  steps: z.array(TriageStep).nullish(),
 });
 export type TriageResult = z.infer<typeof TriageResult>;
 
