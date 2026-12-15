@@ -1,0 +1,11 @@
+{
+  "ci": {
+    "collect": {
+      "url": ["http://localhost:3000/en", "http://localhost:3000/en/tickets", "http://localhost:3000/en/r/DAT"],
+      "numberOfRuns": 1,
+      "settings": { "preset": "desktop" }
+    },
+    "assert": { "assertions": { "categories:accessibility": ["error", { "minScore": 0.9 }] } },
+    "upload": { "target": "filesystem", "outputDir": ".lighthouseci" }
+  }
+}

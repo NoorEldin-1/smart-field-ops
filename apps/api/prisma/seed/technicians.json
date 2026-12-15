@@ -1,0 +1,12 @@
+[
+  { "name": "Faisal Al-Harbi", "nameAr": "فيصل الحربي", "trade": "ELECTRICAL", "site": "DAT", "phone": "+966 55 210 4411" },
+  { "name": "Omar Saleh", "nameAr": "عمر صالح", "trade": "ELECTRICAL", "site": "RHQ", "phone": "+966 55 318 2290" },
+  { "name": "Arjun Nair", "nameAr": "أرجون ناير", "trade": "ELECTRICAL", "site": "KDC", "phone": "+966 56 702 1185" },
+  { "name": "Imran Qureshi", "nameAr": "عمران قريشي", "trade": "HVAC", "site": "KDC", "phone": "+966 54 661 0932" },
+  { "name": "Muhammad Asif", "nameAr": "محمد آصف", "trade": "HVAC", "site": "DAT", "phone": "+966 50 447 3318" },
+  { "name": "Ramon Dela Cruz", "nameAr": "رامون ديلا كروز", "trade": "HVAC", "site": "RHT", "phone": "+966 53 914 2076" },
+  { "name": "Abdullah Al-Qahtani", "nameAr": "عبدالله القحطاني", "trade": "PLUMBING", "site": "RHQ", "phone": "+966 55 880 1243" },
+  { "name": "Nasir Hussain", "nameAr": "ناصر حسين", "trade": "PLUMBING", "site": "DRC", "phone": "+966 56 230 7764" },
+  { "name": "Yusuf Rahman", "nameAr": "يوسف رحمن", "trade": "GENERAL", "site": "KDC", "phone": "+966 54 129 6650" },
+  { "name": "Khalid Al-Otaibi", "nameAr": "خالد العتيبي", "trade": "GENERAL", "site": "DAT", "phone": "+966 50 372 9918" }
+]

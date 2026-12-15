@@ -1,0 +1,66 @@
+import { BadGatewayException, Injectable, Logger } from "@nestjs/common";
+import { reconcileCategory, TriageResult } from "@sfo/shared";
+
+export interface UploadedBlob {
+  buffer: Buffer;
+  mimetype: string;
+  originalname: string;
+}
+
+const AI_URL = () => process.env.AI_URL ?? "http://localhost:8000";
+
+@Injectable()
+export class AiClient {
+  private readonly log = new Logger(AiClient.name);
+
+  private async post(path: string, body: FormData | object, timeoutMs = 45_000): Promise<unknown> {
+    const isForm = body instanceof FormData;
+    const res = await fetch(`${AI_URL()}${path}`, {
+      method: "POST",
+      body: isForm ? body : JSON.stringify(body),
+      headers: isForm ? undefined : { "content-type": "application/json" },
+      signal: AbortSignal.timeout(timeoutMs),
+    }).catch((e) => {
+      this.log.error(`AI service unreachable: ${e}`);
+      throw new BadGatewayException("The AI service is not reachable");
+    });
+    if (!res.ok) throw new BadGatewayException(`AI service ${path} returned ${res.status}`);
+    return res.json();
+  }
+
+  async transcribe(audio: UploadedBlob, language: string): Promise<{ text: string; language: string; source: string }> {
+    const form = new FormData();
+    form.append("audio", new Blob([new Uint8Array(audio.buffer)], { type: audio.mimetype }), audio.originalname || "note.webm");
+    form.append("language", language);
+    return (await this.post("/transcribe", form)) as { text: string; language: string; source: string };
+  }
+
+  /** Strict validation: anything that does not match the contract fails the report. */
+  async triage(input: { text: string; language: string; site: string; photo?: UploadedBlob }): Promise<TriageResult> {
+    const form = new FormData();
+    form.append("text", input.text);
+    form.append("language", input.language);
+    form.append("site", input.site);
+    if (input.photo) form.append("photo", new Blob([new Uint8Array(input.photo.buffer)], { type: input.photo.mimetype }), input.photo.originalname || "photo.jpg");
+    const raw = await this.post("/triage", form);
+    const parsed = TriageResult.safeParse(raw);
+    if (!parsed.success) {
+      this.log.error(`Invalid triage result: ${parsed.error.message}`);
+      throw new BadGatewayException("The triage result was not valid; nothing was saved");
+    }
+    return reconcileCategory(parsed.data);
+  }
+
+  async briefing(facts: object): Promise<{ text: string; source: string }> {
+    return (await this.post("/briefing", facts, 20_000)) as { text: string; source: string };
+  }
+
+  async health(): Promise<{ ai: string; speech: string }> {
+    try {
+      const res = await fetch(`${AI_URL()}/health`, { signal: AbortSignal.timeout(3_000) });
+      return (await res.json()) as { ai: string; speech: string };
+    } catch {
+      return { ai: "down", speech: "down" };
+    }
+  }
+}
