@@ -1,0 +1,2 @@
+{ "extends": "./tsconfig.json", "compilerOptions": { "rootDir": ".", "types": ["node", "multer"] },
+  "include": ["src", "prisma/*.ts", "prisma/seed/*.json"], "exclude": ["src/**/*.spec.ts", "test"] }

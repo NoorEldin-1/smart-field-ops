@@ -11,3 +11,6 @@ coverage/
 # local-only management docs (Phase 1)
 docs/phase-1/
 .superpowers/
+playwright-report/
+test-results/
+*.tsbuildinfo

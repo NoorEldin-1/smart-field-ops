@@ -1,0 +1,7 @@
+[
+  { "code": "RHQ", "nameEn": "Riyadh HQ · King Fahd Road", "nameAr": "المقر الرئيسي بالرياض · طريق الملك فهد", "cityEn": "Riyadh", "cityAr": "الرياض", "serverRoom": false, "areas": ["Lobby", "Pump room", "Basement parking", "Floor 3 offices", "Floor 5 offices", "Roof plant"] },
+  { "code": "KDC", "nameEn": "Khobar Data Center", "nameAr": "مركز بيانات الخبر", "cityEn": "Khobar", "cityAr": "الخبر", "serverRoom": true, "areas": ["Server room A", "Server room B", "UPS room", "Chiller yard", "NOC"] },
+  { "code": "DAT", "nameEn": "Dammam Admin Tower B", "nameAr": "البرج الإداري ب بالدمام", "cityEn": "Dammam", "cityAr": "الدمام", "serverRoom": false, "areas": ["Electrical room L3", "Floor 2 offices", "Floor 7 offices", "Meeting rooms", "Plant room"] },
+  { "code": "DRC", "nameEn": "Dammam Residential Compound C", "nameAr": "المجمع السكني ج بالدمام", "cityEn": "Dammam", "cityAr": "الدمام", "serverRoom": false, "areas": ["Villa block A", "Villa block B", "Pool house", "Booster pump room", "Gate house"] },
+  { "code": "RHT", "nameEn": "Riyadh HQ Tower", "nameAr": "برج المقر بالرياض", "cityEn": "Riyadh", "cityAr": "الرياض", "serverRoom": false, "areas": ["Ground floor", "Floor 10", "Floor 18", "Car park", "Plant room"] }
+]

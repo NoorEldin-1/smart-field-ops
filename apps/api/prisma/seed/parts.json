@@ -1,0 +1,597 @@
+[
+  {
+    "sku": "EL-BRK-16A",
+    "nameEn": "Circuit Breaker 16A",
+    "nameAr": "قاطع كهربائي 16 أمبير",
+    "category": "ELECTRICAL",
+    "onShelf": 12,
+    "location": "WH1-Aisle12-ShelfB",
+    "unitPrice": 38,
+    "keywords": [
+      "breaker",
+      "mcb",
+      "trip",
+      "قاطع",
+      "بريكر",
+      "breker",
+      "بریکر",
+      "ब्रेकर",
+      "16a"
+    ]
+  },
+  {
+    "sku": "EL-BRK-32A",
+    "nameEn": "Circuit Breaker 32A",
+    "nameAr": "قاطع كهربائي 32 أمبير",
+    "category": "ELECTRICAL",
+    "onShelf": 6,
+    "location": "WH1-Aisle13-ShelfB",
+    "unitPrice": 54,
+    "keywords": [
+      "breaker",
+      "mcb",
+      "trip",
+      "قاطع",
+      "بريكر",
+      "breker",
+      "بریکر",
+      "ब्रेकर",
+      "32a"
+    ]
+  },
+  {
+    "sku": "EL-BRK-63A",
+    "nameEn": "Circuit Breaker 63A",
+    "nameAr": "قاطع كهربائي 63 أمبير",
+    "category": "ELECTRICAL",
+    "onShelf": 3,
+    "location": "WH1-Aisle14-ShelfB",
+    "unitPrice": 96,
+    "keywords": [
+      "breaker",
+      "mccb",
+      "قاطع",
+      "بريكر",
+      "63a"
+    ]
+  },
+  {
+    "sku": "EL-CNT-25A",
+    "nameEn": "Contactor 25A",
+    "nameAr": "كونتاكتور 25 أمبير",
+    "category": "ELECTRICAL",
+    "onShelf": 5,
+    "location": "WH1-Aisle11-ShelfC",
+    "unitPrice": 120,
+    "keywords": [
+      "contactor",
+      "relay",
+      "كونتاكتور",
+      "كنتاكتر",
+      "25a"
+    ]
+  },
+  {
+    "sku": "EL-FUSE-HRC",
+    "nameEn": "HRC Fuse Link",
+    "nameAr": "فيوز عالي القدرة",
+    "category": "ELECTRICAL",
+    "onShelf": 20,
+    "location": "WH1-Aisle13-ShelfC",
+    "unitPrice": 14,
+    "keywords": [
+      "fuse",
+      "فيوز",
+      "فیوز",
+      "फ्यूज"
+    ]
+  },
+  {
+    "sku": "EL-LED-6060",
+    "nameEn": "LED Panel Light 60x60",
+    "nameAr": "لوحة إضاءة LED مقاس 60×60",
+    "category": "ELECTRICAL",
+    "onShelf": 18,
+    "location": "WH1-Aisle11-ShelfD",
+    "unitPrice": 65,
+    "keywords": [
+      "light",
+      "lamp",
+      "led",
+      "panel light",
+      "لمبة",
+      "إضاءة",
+      "نور",
+      "ilaw",
+      "लाइट",
+      "بتی",
+      "বাতি"
+    ]
+  },
+  {
+    "sku": "EL-LUG-16",
+    "nameEn": "Cable Lug 16mm²",
+    "nameAr": "طرف كابل 16 مم²",
+    "category": "ELECTRICAL",
+    "onShelf": 2,
+    "location": "WH1-Aisle15-ShelfC",
+    "unitPrice": 4,
+    "keywords": [
+      "lug",
+      "terminal",
+      "cable lug",
+      "كابل لك",
+      "طرف كابل",
+      "16mm"
+    ]
+  },
+  {
+    "sku": "EL-CBL-4MM",
+    "nameEn": "Electrical Cable 4mm² (m)",
+    "nameAr": "كابل كهربائي 4 مم² (متر)",
+    "category": "ELECTRICAL",
+    "onShelf": 150,
+    "location": "WH1-Aisle11-ShelfE",
+    "unitPrice": 6,
+    "keywords": [
+      "cable",
+      "wire",
+      "كابل",
+      "سلك",
+      "wire",
+      "تار",
+      "तार",
+      "4mm"
+    ]
+  },
+  {
+    "sku": "EL-CBL-FR",
+    "nameEn": "Fire Resistant Wire 2.5mm² (m)",
+    "nameAr": "سلك مقاوم للحريق 2.5 مم² (متر)",
+    "category": "ELECTRICAL",
+    "onShelf": 80,
+    "location": "WH1-Aisle12-ShelfE",
+    "unitPrice": 9,
+    "keywords": [
+      "fire wire",
+      "fire resistant",
+      "سلك حريق",
+      "2.5mm"
+    ]
+  },
+  {
+    "sku": "EL-SKT-13A",
+    "nameEn": "Wall Socket 13A",
+    "nameAr": "مقبس جداري 13 أمبير",
+    "category": "ELECTRICAL",
+    "onShelf": 25,
+    "location": "WH1-Aisle14-ShelfD",
+    "unitPrice": 18,
+    "keywords": [
+      "socket",
+      "plug",
+      "outlet",
+      "فيش",
+      "بلك",
+      "مقبس",
+      "saksakan",
+      "13a"
+    ]
+  },
+  {
+    "sku": "EL-SW-1G",
+    "nameEn": "Light Switch 1 Gang",
+    "nameAr": "مفتاح إنارة مفرد",
+    "category": "ELECTRICAL",
+    "onShelf": 30,
+    "location": "WH1-Aisle15-ShelfD",
+    "unitPrice": 12,
+    "keywords": [
+      "switch",
+      "مفتاح",
+      "سويتش",
+      "switch"
+    ]
+  },
+  {
+    "sku": "EL-TAPE-PVC",
+    "nameEn": "PVC Insulation Tape",
+    "nameAr": "شريط عازل PVC",
+    "category": "ELECTRICAL",
+    "onShelf": 40,
+    "location": "WH1-Aisle11-ShelfF",
+    "unitPrice": 3,
+    "keywords": [
+      "tape",
+      "insulation",
+      "شريط",
+      "لزق"
+    ]
+  },
+  {
+    "sku": "HV-BRG-6309",
+    "nameEn": "Motor Bearing 6309-2RS",
+    "nameAr": "رولمان محرك 6309",
+    "category": "HVAC",
+    "onShelf": 6,
+    "location": "WH1-Aisle22-ShelfB",
+    "unitPrice": 85,
+    "keywords": [
+      "bearing",
+      "رولمان",
+      "بيرنق",
+      "bearings",
+      "6309"
+    ]
+  },
+  {
+    "sku": "HV-GRS-EP2",
+    "nameEn": "Bearing Grease EP2",
+    "nameAr": "شحم تشحيم EP2",
+    "category": "HVAC",
+    "onShelf": 10,
+    "location": "WH1-Aisle23-ShelfB",
+    "unitPrice": 42,
+    "keywords": [
+      "grease",
+      "شحم",
+      "lubricant",
+      "ep2"
+    ]
+  },
+  {
+    "sku": "HV-CDP-01",
+    "nameEn": "Condensate Pump",
+    "nameAr": "مضخة تصريف المكثفات",
+    "category": "HVAC",
+    "onShelf": 0,
+    "location": "WH1-Aisle21-ShelfC",
+    "unitPrice": 310,
+    "keywords": [
+      "condensate pump",
+      "drain pump",
+      "مضخة تكثيف",
+      "مضخة تصريف",
+      "water pump ac",
+      "tumutulo",
+      "dripping",
+      "تنقيط"
+    ]
+  },
+  {
+    "sku": "HV-BLT-B52",
+    "nameEn": "V-Belt B52",
+    "nameAr": "سير مروحة B52",
+    "category": "HVAC",
+    "onShelf": 8,
+    "location": "WH1-Aisle25-ShelfB",
+    "unitPrice": 28,
+    "keywords": [
+      "belt",
+      "سير",
+      "v-belt",
+      "b52"
+    ]
+  },
+  {
+    "sku": "HV-FLT-G4",
+    "nameEn": "Air Filter G4 592x592",
+    "nameAr": "فلتر هواء G4",
+    "category": "HVAC",
+    "onShelf": 24,
+    "location": "WH1-Aisle21-ShelfD",
+    "unitPrice": 35,
+    "keywords": [
+      "filter",
+      "فلتر",
+      "air filter",
+      "g4"
+    ]
+  },
+  {
+    "sku": "HV-CAP-45UF",
+    "nameEn": "Run Capacitor 45µF",
+    "nameAr": "مكثف تشغيل 45 ميكروفاراد",
+    "category": "HVAC",
+    "onShelf": 9,
+    "location": "WH1-Aisle24-ShelfC",
+    "unitPrice": 27,
+    "keywords": [
+      "capacitor",
+      "كباستر",
+      "مكثف",
+      "كابستر",
+      "45uf"
+    ]
+  },
+  {
+    "sku": "HV-GAS-R410",
+    "nameEn": "Refrigerant R410A (kg)",
+    "nameAr": "غاز تبريد R410A (كجم)",
+    "category": "HVAC",
+    "onShelf": 15,
+    "location": "WH1-Aisle21-ShelfE",
+    "unitPrice": 60,
+    "keywords": [
+      "refrigerant",
+      "gas",
+      "فريون",
+      "غاز",
+      "freon",
+      "r410a"
+    ]
+  },
+  {
+    "sku": "HV-THM-01",
+    "nameEn": "Digital Thermostat",
+    "nameAr": "ثرموستات رقمي",
+    "category": "HVAC",
+    "onShelf": 7,
+    "location": "WH1-Aisle26-ShelfC",
+    "unitPrice": 140,
+    "keywords": [
+      "thermostat",
+      "ثرموستات",
+      "ترموستات",
+      "controller"
+    ]
+  },
+  {
+    "sku": "HV-DRN-HOSE",
+    "nameEn": "Drain Hose 20mm (m)",
+    "nameAr": "خرطوم تصريف 20 مم (متر)",
+    "category": "HVAC",
+    "onShelf": 30,
+    "location": "WH1-Aisle24-ShelfD",
+    "unitPrice": 5,
+    "keywords": [
+      "drain hose",
+      "خرطوم",
+      "لي",
+      "hose",
+      "20mm"
+    ]
+  },
+  {
+    "sku": "HV-FAN-MTR",
+    "nameEn": "Fan Motor 1/4 HP",
+    "nameAr": "محرك مروحة ربع حصان",
+    "category": "HVAC",
+    "onShelf": 2,
+    "location": "WH1-Aisle21-ShelfF",
+    "unitPrice": 260,
+    "keywords": [
+      "fan motor",
+      "ماتور مروحة",
+      "محرك مروحة",
+      "blower"
+    ]
+  },
+  {
+    "sku": "HV-PAN-TAB",
+    "nameEn": "Drain Pan Tablets",
+    "nameAr": "أقراص تنظيف حوض التصريف",
+    "category": "HVAC",
+    "onShelf": 50,
+    "location": "WH1-Aisle26-ShelfD",
+    "unitPrice": 2,
+    "keywords": [
+      "drain pan",
+      "tablets",
+      "حوض تصريف"
+    ]
+  },
+  {
+    "sku": "PL-CLP-50",
+    "nameEn": "Pipe Repair Clamp 50mm",
+    "nameAr": "مشبك إصلاح مواسير 50 مم",
+    "category": "PLUMBING",
+    "onShelf": 1,
+    "location": "WH1-Aisle31-ShelfB",
+    "unitPrice": 48,
+    "keywords": [
+      "clamp",
+      "repair clamp",
+      "مشبك",
+      "كلبس",
+      "ماسورة",
+      "pipe burst",
+      "انفجار",
+      "50mm"
+    ]
+  },
+  {
+    "sku": "PL-PTFE",
+    "nameEn": "Thread Seal Tape (PTFE)",
+    "nameAr": "شريط تفلون",
+    "category": "PLUMBING",
+    "onShelf": 60,
+    "location": "WH1-Aisle34-ShelfB",
+    "unitPrice": 2,
+    "keywords": [
+      "ptfe",
+      "teflon",
+      "تفلون",
+      "thread seal"
+    ]
+  },
+  {
+    "sku": "PL-VLV-50",
+    "nameEn": "Gate Valve 50mm",
+    "nameAr": "محبس بوابة 50 مم",
+    "category": "PLUMBING",
+    "onShelf": 4,
+    "location": "WH1-Aisle31-ShelfC",
+    "unitPrice": 130,
+    "keywords": [
+      "valve",
+      "محبس",
+      "بلف",
+      "gate valve",
+      "50mm"
+    ]
+  },
+  {
+    "sku": "PL-VLV-25",
+    "nameEn": "Ball Valve 25mm",
+    "nameAr": "محبس كروي 25 مم",
+    "category": "PLUMBING",
+    "onShelf": 10,
+    "location": "WH1-Aisle32-ShelfC",
+    "unitPrice": 45,
+    "keywords": [
+      "valve",
+      "محبس",
+      "بلف",
+      "ball valve",
+      "25mm"
+    ]
+  },
+  {
+    "sku": "PL-PIPE-50",
+    "nameEn": "PPR Pipe 50mm (m)",
+    "nameAr": "ماسورة PPR مقاس 50 مم (متر)",
+    "category": "PLUMBING",
+    "onShelf": 40,
+    "location": "WH1-Aisle31-ShelfD",
+    "unitPrice": 22,
+    "keywords": [
+      "pipe",
+      "ماسورة",
+      "بايب",
+      "tubo",
+      "50mm"
+    ]
+  },
+  {
+    "sku": "PL-MIX-BAS",
+    "nameEn": "Basin Mixer Tap",
+    "nameAr": "خلاط مغسلة",
+    "category": "PLUMBING",
+    "onShelf": 6,
+    "location": "WH1-Aisle31-ShelfE",
+    "unitPrice": 160,
+    "keywords": [
+      "tap",
+      "faucet",
+      "mixer",
+      "حنفية",
+      "خلاط",
+      "gripo",
+      "نل"
+    ]
+  },
+  {
+    "sku": "PL-FLUSH",
+    "nameEn": "WC Flush Valve Kit",
+    "nameAr": "طقم سيفون مرحاض",
+    "category": "PLUMBING",
+    "onShelf": 8,
+    "location": "WH1-Aisle33-ShelfE",
+    "unitPrice": 75,
+    "keywords": [
+      "flush",
+      "سيفون",
+      "toilet",
+      "مرحاض",
+      "كرسي",
+      "inidoro"
+    ]
+  },
+  {
+    "sku": "PL-GSK-SET",
+    "nameEn": "Rubber Gasket Set",
+    "nameAr": "طقم جوانات مطاطية",
+    "category": "PLUMBING",
+    "onShelf": 35,
+    "location": "WH1-Aisle36-ShelfB",
+    "unitPrice": 8,
+    "keywords": [
+      "gasket",
+      "washer",
+      "جوان",
+      "جلدة",
+      "seal"
+    ]
+  },
+  {
+    "sku": "PL-HTR-ELM",
+    "nameEn": "Water Heater Element 3kW",
+    "nameAr": "عنصر سخان مياه 3 كيلوواط",
+    "category": "PLUMBING",
+    "onShelf": 3,
+    "location": "WH1-Aisle31-ShelfF",
+    "unitPrice": 95,
+    "keywords": [
+      "heater",
+      "سخان",
+      "element",
+      "هيتر",
+      "3kw"
+    ]
+  },
+  {
+    "sku": "GN-HNG-SS",
+    "nameEn": "Door Hinge Stainless",
+    "nameAr": "مفصلة باب ستانلس",
+    "category": "GENERAL",
+    "onShelf": 20,
+    "location": "WH1-Aisle41-ShelfB",
+    "unitPrice": 16,
+    "keywords": [
+      "hinge",
+      "مفصلة",
+      "door",
+      "باب"
+    ]
+  },
+  {
+    "sku": "GN-LCK-MRT",
+    "nameEn": "Mortise Door Lock",
+    "nameAr": "قفل باب",
+    "category": "GENERAL",
+    "onShelf": 6,
+    "location": "WH1-Aisle43-ShelfB",
+    "unitPrice": 110,
+    "keywords": [
+      "lock",
+      "قفل",
+      "كالون",
+      "handle",
+      "مقبض",
+      "door handle",
+      "susi",
+      "تالا"
+    ]
+  },
+  {
+    "sku": "GN-CLS-DR",
+    "nameEn": "Door Closer",
+    "nameAr": "ذراع غلق باب",
+    "category": "GENERAL",
+    "onShelf": 4,
+    "location": "WH1-Aisle45-ShelfB",
+    "unitPrice": 140,
+    "keywords": [
+      "door closer",
+      "ذراع باب",
+      "closer"
+    ]
+  },
+  {
+    "sku": "GN-TILE-6060",
+    "nameEn": "Ceiling Tile 60x60",
+    "nameAr": "بلاطة سقف مستعار 60×60",
+    "category": "GENERAL",
+    "onShelf": 45,
+    "location": "WH1-Aisle41-ShelfC",
+    "unitPrice": 12,
+    "keywords": [
+      "ceiling tile",
+      "بلاطة",
+      "سقف",
+      "جبس",
+      "kisame"
+    ]
+  }
+]

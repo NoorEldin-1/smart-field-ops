@@ -1,0 +1,19 @@
+:root{
+  --canvas:#A9B2A1;      /* outer sage */
+  --frame:#ECEDE6;       /* app frame */
+  --card:#F8F8F4;        /* cards */
+  --card-2:#F1F2EC;      /* inset panels */
+  --ink:#1D231F;         /* text, primary buttons */
+  --ink-2:#4A524C;
+  --muted:#7A8278;
+  --line:#DCDFD5;
+  --crit:#B9442F;  --crit-bg:#F6E4DE;
+  --warn:#B9802A;  --warn-bg:#F5EBD8;
+  --ok:#3E7A57;    --ok-bg:#E1EEE4;
+  --ai:#2D6B67;    --ai-bg:#DDEBE8;
+  --sim:#6A5A9B;   --sim-bg:#ECE8F5;
+  --r-xl:28px; --r-lg:20px; --r-md:14px; --r-sm:10px;
+  --shadow:0 1px 0 rgba(29,35,31,.04),0 8px 24px -12px rgba(29,35,31,.18);
+  --font:"Geist","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --mono:"Geist Mono",ui-monospace,monospace;
+}

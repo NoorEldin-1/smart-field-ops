@@ -1,0 +1,230 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Priority {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum Trade {
+  ELECTRICAL
+  HVAC
+  PLUMBING
+  GENERAL
+}
+
+enum TicketStatus {
+  OPEN
+  PARTS_READY
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum TicketSource {
+  PERSON
+  SENSOR
+  PUBLIC
+}
+
+enum StockStatus {
+  IN_STOCK
+  PARTIAL
+  OUT_OF_STOCK
+}
+
+enum ReservationState {
+  RESERVED
+  RELEASED
+  CONSUMED
+}
+
+enum PurchaseStatus {
+  DRAFT
+  APPROVED
+  REJECTED
+}
+
+enum Channel {
+  WHATSAPP
+  SMS
+  EMAIL
+  DASHBOARD
+}
+
+model Site {
+  id          String       @id @default(cuid())
+  code        String       @unique
+  nameEn      String
+  nameAr      String
+  cityEn      String
+  cityAr      String
+  areas       String[]
+  serverRoom  Boolean      @default(false)
+  technicians Technician[]
+  tickets     Ticket[]
+}
+
+model Technician {
+  id        String   @id @default(cuid())
+  name      String
+  nameAr    String
+  trade     Trade
+  phone     String
+  available Boolean  @default(true)
+  siteId    String
+  site      Site     @relation(fields: [siteId], references: [id])
+  tickets   Ticket[]
+}
+
+model Part {
+  id           String                @id @default(cuid())
+  sku          String                @unique
+  nameEn       String
+  nameAr       String
+  category     Trade
+  keywords     String[]
+  onShelf      Int
+  location     String
+  unitPrice    Float                 @default(0)
+  reservations Reservation[]
+  ticketParts  TicketPart[]
+  purchases    PurchaseRequestLine[]
+}
+
+model Ticket {
+  id              String            @id @default(cuid())
+  code            String            @unique
+  source          TicketSource
+  priority        Priority
+  category        Trade
+  status          TicketStatus      @default(OPEN)
+  createdAt       DateTime          @default(now())
+  slaDueAt        DateTime
+  respondedAt     DateTime?
+  partsReadyAt    DateTime?
+  resolvedAt      DateTime?
+  confidence      Float
+  needsReview     Boolean           @default(false)
+  reviewedBy      String?
+  triageMs        Int
+  triageSource    String
+  triageReason    String?
+  triageSteps     Json?
+  photoUrl        String?
+  audioUrl        String?
+  originalText    String
+  originalLang    String
+  titleEn         String
+  titleAr         String
+  descriptionEn   String
+  descriptionAr   String
+  form            Json
+  area            String?
+  danger          Boolean           @default(false)
+  reporterName    String
+  reporterPhone   String?
+  trackingToken   String            @unique
+  escalatedHalf   Boolean           @default(false)
+  escalatedFull   Boolean           @default(false)
+  siteId          String
+  site            Site              @relation(fields: [siteId], references: [id])
+  technicianId    String?
+  technician      Technician?       @relation(fields: [technicianId], references: [id])
+  parts           TicketPart[]
+  reservations    Reservation[]
+  purchaseRequest PurchaseRequest?
+  messages        DispatchMessage[]
+  events          TicketEvent[]
+
+  @@index([status, priority])
+}
+
+model TicketPart {
+  id       String      @id @default(cuid())
+  ticketId String
+  ticket   Ticket      @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  partId   String?
+  part     Part?       @relation(fields: [partId], references: [id])
+  search   String
+  reason   String
+  qty      Int
+  reserved Int
+  status   StockStatus
+  score    Float       @default(0)
+}
+
+model Reservation {
+  id        String           @id @default(cuid())
+  ticketId  String
+  ticket    Ticket           @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  partId    String
+  part      Part             @relation(fields: [partId], references: [id])
+  qty       Int
+  state     ReservationState @default(RESERVED)
+  expiresAt DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([partId, state])
+}
+
+model PurchaseRequest {
+  id         String                @id @default(cuid())
+  code       String                @unique
+  ticketId   String?               @unique
+  ticket     Ticket?               @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  status     PurchaseStatus        @default(DRAFT)
+  createdAt  DateTime              @default(now())
+  decidedBy  String?
+  decidedAt  DateTime?
+  lines      PurchaseRequestLine[]
+}
+
+model PurchaseRequestLine {
+  id          String          @id @default(cuid())
+  requestId   String
+  request     PurchaseRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  partId      String?
+  part        Part?           @relation(fields: [partId], references: [id])
+  description String
+  qty         Int
+  inCatalogue Boolean         @default(true)
+}
+
+model DispatchMessage {
+  id        String   @id @default(cuid())
+  ticketId  String?
+  ticket    Ticket?  @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  channel   Channel
+  role      String
+  recipient String
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model TicketEvent {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  type      String
+  actor     String
+  data      Json?
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value Json
+}
+
+model Counter {
+  key   String @id
+  value Int
+}
