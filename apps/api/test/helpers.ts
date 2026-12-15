@@ -41,6 +41,14 @@ export const fakeAi = {
   async diagnose() {
     return this.diagnosis;
   },
+  copilotCalls: null as unknown,
+  async copilot() {
+    if (!this.copilotCalls) throw new Error("AI down");
+    return { calls: this.copilotCalls, source: "ai" };
+  },
+  async copilotAnswer() {
+    return { text: "", source: "rules" };
+  },
   async health() {
     return { ai: "rules", speech: "off" };
   },

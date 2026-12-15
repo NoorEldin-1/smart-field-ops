@@ -149,3 +149,25 @@ class ClaudeProvider:
         if resp.stop_reason == "refusal":
             raise NotAvailable("refused")
         return "".join(b.text for b in resp.content if b.type == "text").strip()
+
+    async def structured(
+        self, *, system: str, prompt: str, schema: type[BaseModel], max_tokens: int = 1500
+    ) -> BaseModel:
+        """Short structured answer on the cheap model (diagnosis words, copilot plan and answer)."""
+        try:
+            resp = await self.client.beta.messages.parse(
+                model=WRITE_MODEL,
+                max_tokens=max_tokens,
+                system=system,
+                messages=[{"role": "user", "content": prompt}],
+                output_format=schema,
+                output_config={"effort": "low"},
+            )
+        except (anthropic.APIStatusError, anthropic.APIConnectionError) as e:
+            log.warning("structured call failed: %s", e)
+            raise NotAvailable(str(e)) from e
+        if resp.stop_reason == "refusal":
+            raise NotAvailable("refused")
+        if resp.stop_reason == "max_tokens" or resp.parsed_output is None:
+            raise NotAvailable("incomplete")
+        return resp.parsed_output

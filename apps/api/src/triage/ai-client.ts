@@ -83,6 +83,15 @@ export class AiClient {
     }
   }
 
+  /** Ask Field-Ops plan: which read-only tools or actions answer the question. */
+  async copilot(input: { message: string; history: { role: string; text: string }[]; tools: { name: string; description: string; args: string[] }[] }) {
+    return (await this.post("/copilot", input, 20_000)) as { calls: { name: string; args: Record<string, string> }[]; source: string };
+  }
+
+  async copilotAnswer(input: { message: string; results: object[]; lang: string }) {
+    return (await this.post("/copilot/answer", input, 20_000)) as { text: string; source: string };
+  }
+
   async health(): Promise<{ ai: string; speech: string }> {
     try {
       const res = await fetch(`${AI_URL()}/health`, { signal: AbortSignal.timeout(3_000) });

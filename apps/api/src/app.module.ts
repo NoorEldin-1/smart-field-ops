@@ -27,13 +27,14 @@ import { TicketsService } from "./tickets/tickets.service";
 import { DetectorService } from "./detector/detector.service";
 import { SimulatorService } from "./simulator/simulator.service";
 import { AiClient } from "./triage/ai-client";
+import { CopilotController } from "./copilot/copilot.controller";
 
 @Module({
   imports: [ScheduleModule.forRoot()],
   controllers: [
     TicketsController, ReportsController, StorehouseController, DispatchController, SettingsController,
     EventsController, PublicIntakeController, BriefingController, DemoController,
-    AssetsController, AlertsController,
+    AssetsController, AlertsController, CopilotController,
   ],
   providers: [
     PrismaService, SettingsService, EventsService, StorehouseService, TicketsService, ReportsService,

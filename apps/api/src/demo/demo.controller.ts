@@ -1,3 +1,4 @@
+import { CopilotController } from "../copilot/copilot.controller";
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, Post } from "@nestjs/common";
 import { z } from "zod";
 import { seed } from "../../prisma/seed-data";
@@ -39,6 +40,7 @@ export class DemoController {
     guard();
     await seed(this.prisma);
     RateLimitGuard.clear();
+    CopilotController.clear();
     this.ingest.invalidate();
     this.sim.invalidate();
     this.detector.invalidate();

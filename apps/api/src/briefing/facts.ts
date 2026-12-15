@@ -6,6 +6,9 @@ export interface BriefingFacts {
   shortfalls: { sku: string; name: string; nameAr: string; qty: number }[];
   needsReview: number;
   unassigned: number;
+  openAlerts?: number;
+  worstAsset?: { tag: string; name: string; nameAr: string; health: number } | null;
+  wasteSarPerDay?: number;
 }
 
 /** Every number in the text must exist in the facts; otherwise the template is used. */
@@ -36,6 +39,8 @@ export function templateBriefing(f: BriefingFacts): string {
   if (f.shortfalls.length) s.push(`Parts to buy: ${f.shortfalls.map((p) => `${p.qty}× ${p.name}`).join(", ")}.`);
   else if (f.needsReview) s.push(`${f.needsReview} ticket${f.needsReview === 1 ? " needs" : "s need"} a supervisor's review.`);
   else s.push("No parts shortfalls.");
+  if (f.openAlerts && f.worstAsset) s.push(`${f.openAlerts} machine alert${f.openAlerts === 1 ? "" : "s"} open; ${f.worstAsset.name} (${f.worstAsset.tag}) is at health ${f.worstAsset.health}.`);
+  if (f.wasteSarPerDay) s.push(`Night waste is costing about ${f.wasteSarPerDay} SAR a day.`);
   return s.join(" ");
 }
 
@@ -49,5 +54,7 @@ export function templateBriefingAr(f: BriefingFacts): string {
   if (f.shortfalls.length) s.push(`قطع يجب شراؤها: ${f.shortfalls.map((p) => `${p.qty}× ${p.nameAr}`).join("، ")}.`);
   else if (f.needsReview) s.push(`${f.needsReview} من البلاغات تحتاج مراجعة المشرف.`);
   else s.push("لا يوجد نقص في القطع.");
+  if (f.openAlerts && f.worstAsset) s.push(`${f.openAlerts} من تنبيهات الأجهزة مفتوحة، وصحة ${f.worstAsset.nameAr} (${f.worstAsset.tag}) ${f.worstAsset.health}.`);
+  if (f.wasteSarPerDay) s.push(`الهدر الليلي يكلف نحو ${f.wasteSarPerDay} ريال يوميًا.`);
   return s.join(" ");
 }
