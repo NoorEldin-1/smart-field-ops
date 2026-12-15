@@ -64,9 +64,8 @@ export class AlertsController {
   }
 
   @Patch("settings/autonomy")
-  async autonomy(@Body() body: { level?: string }) {
-    if (!AUTONOMY_LEVELS.includes(body?.level as (typeof AUTONOMY_LEVELS)[number]))
-      throw new BadRequestException(`level must be one of ${AUTONOMY_LEVELS.join(", ")}`);
+  async autonomy(@Body() raw: unknown) {
+    const body = parse(z.object({ level: z.enum(AUTONOMY_LEVELS, { message: `level must be one of ${AUTONOMY_LEVELS.join(", ")}` }) }), raw);
     await this.settings.update({ "autonomy.level": body.level });
     this.events.emit("alert.updated", { autonomy: body.level });
     return { level: body.level };

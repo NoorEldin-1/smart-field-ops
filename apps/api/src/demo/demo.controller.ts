@@ -1,3 +1,4 @@
+import { parse, Story } from "../common/validation";
 import { CopilotController } from "../copilot/copilot.controller";
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, Post } from "@nestjs/common";
 import { z } from "zod";
@@ -108,7 +109,8 @@ export class DemoController {
   }
 
   @Post("stories/:id")
-  async story(@Param("id") id: string, @Body() body: { rampMinutes?: number; by?: string }) {
+  async story(@Param("id") id: string, @Body() raw: unknown) {
+    const body = parse(Story, raw);
     guard();
     const s = STORIES.find((x) => x.id === id);
     if (!s) throw new NotFoundException();
