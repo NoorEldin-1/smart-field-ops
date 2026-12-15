@@ -54,11 +54,13 @@ it("retention keeps 6 h of raw readings and 30 days of 5-minute summaries", asyn
   const s = await sensorOf("RHQ-PM-L5", "power");
   const now = new Date();
   const h = 3_600_000;
+  // Both recent readings sit at the start of one 5-minute bucket, so they always aggregate together.
+  const bucket = Math.floor((now.getTime() - 10 * 60_000) / 300_000) * 300_000;
   await prisma.reading.createMany({
     data: [
       { sensorId: s.id, at: new Date(now.getTime() - 7 * h), value: 50 },
-      { sensorId: s.id, at: new Date(now.getTime() - 10 * 60_000), value: 60 },
-      { sensorId: s.id, at: new Date(now.getTime() - 10 * 60_000 + 5000), value: 70 },
+      { sensorId: s.id, at: new Date(bucket + 1000), value: 60 },
+      { sensorId: s.id, at: new Date(bucket + 6000), value: 70 },
     ],
   });
   await prisma.readingAgg5m.createMany({
