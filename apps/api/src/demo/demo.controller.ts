@@ -3,6 +3,7 @@ import { z } from "zod";
 import { seed } from "../../prisma/seed-data";
 import { IngestService } from "../assets/ingest.service";
 import { BriefingService } from "../briefing/briefing.service";
+import { DetectorService } from "../detector/detector.service";
 import { EventsService } from "../events/events.service";
 import { PrismaService } from "../prisma.service";
 import { RateLimitGuard } from "../public-intake/rate-limit.guard";
@@ -30,6 +31,7 @@ export class DemoController {
     private readonly briefing: BriefingService,
     private readonly sim: SimulatorService,
     private readonly ingest: IngestService,
+    private readonly detector: DetectorService,
   ) {}
 
   @Post("reset")
@@ -39,6 +41,7 @@ export class DemoController {
     RateLimitGuard.clear();
     this.ingest.invalidate();
     this.sim.invalidate();
+    this.detector.invalidate();
     // History is rebuilt in the background so the reset answers at once.
     if (simulatorEnabled()) void this.sim.backfillIfEmpty().catch(() => undefined);
     this.briefing.invalidate();
@@ -79,6 +82,7 @@ export class DemoController {
     if (!s) throw new NotFoundException();
     const ramp = [1, 10, 60].includes(Number(body?.rampMinutes)) ? Number(body.rampMinutes) : 1;
     const f = await this.sim.startFault(s.assetTag, s.fault, ramp, body?.by || "Supervisor", { backdateHours: s.backdateHours });
+    if (s.backdateHours) this.detector.refreshWaste();
     return { id: f.id, assetTag: s.assetTag };
   }
 

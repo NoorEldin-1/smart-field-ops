@@ -14,3 +14,4 @@ docs/phase-1/
 playwright-report/
 test-results/
 *.tsbuildinfo
+detector-eval.json

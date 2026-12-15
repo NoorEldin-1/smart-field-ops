@@ -10,7 +10,8 @@
     "lint": "prisma validate",
     "test": "prisma generate && jest --runInBand",
     "seed": "ts-node --transpile-only prisma/seed.ts",
-    "migrate": "prisma migrate deploy"
+    "migrate": "prisma migrate deploy",
+    "eval:detector": "ts-node --transpile-only scripts/eval-detector.ts"
   },
   "prisma": { "seed": "ts-node --transpile-only prisma/seed.ts" },
   "dependencies": {

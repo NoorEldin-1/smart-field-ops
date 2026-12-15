@@ -75,7 +75,8 @@ export type LiveEventType =
   | "stock.changed"
   | "alert.opened"
   | "alert.updated"
-  | "reading.batch";
+  | "reading.batch"
+  | "asset.updated";
 
 export interface LiveEvent {
   type: LiveEventType;

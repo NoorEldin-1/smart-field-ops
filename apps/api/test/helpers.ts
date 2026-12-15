@@ -44,6 +44,7 @@ export const fakeAi = {
 
 /** Integration tests drive the twin by hand. */
 process.env.SIMULATOR = "off";
+process.env.DETECTOR = "off";
 
 export async function bootApp(): Promise<{ app: INestApplication; prisma: PrismaService }> {
   const mod = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(AiClient).useValue(fakeAi).compile();
