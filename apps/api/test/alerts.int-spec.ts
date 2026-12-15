@@ -153,8 +153,13 @@ it("Autopilot dispatches a blocked drain with no click; waste waits for a person
   const a = (await alertOf("KDC-CRAC-01"))!;
   const s = await settled(a.code, "TICKETED");
   expect(s.state).toBe("TICKETED");
-  const events = await prisma.alertEvent.findMany({ where: { alertId: a.id } });
-  expect(events.find((e) => e.type === "dispatched_autopilot")?.actor).toBe("Autopilot");
+  // The event is written just after the state changes, so wait for it as well.
+  let dispatched = null as { actor: string } | null;
+  for (let i = 0; i < 50 && !dispatched; i++) {
+    dispatched = await prisma.alertEvent.findFirst({ where: { alertId: a.id, type: "dispatched_autopilot" } });
+    if (!dispatched) await new Promise((r) => setTimeout(r, 100));
+  }
+  expect(dispatched?.actor).toBe("Autopilot");
 
   await http.post("/demo/stories/leak").send({}).expect(201);
   detector.refreshWaste();
