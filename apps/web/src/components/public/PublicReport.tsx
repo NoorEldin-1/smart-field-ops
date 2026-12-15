@@ -3,6 +3,7 @@ import { REPORT_LANGUAGES } from "@sfo/shared";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
+import { Link, usePathname } from "@/i18n/routing";
 import { ApiError, fetcher, post } from "@/lib/api";
 import { fileProblem, fmtSecs, LIMIT_MB, MAX_ATTACHMENTS, mediaKind, shrinkImage, useRecorder, Wave, withType } from "@/lib/media";
 import { miniSite, SITE_KIND } from "../iso/engine";
@@ -32,6 +33,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   const locale = useLocale();
   const tr = useTranslations();
   const other = locale === "ar" ? "en" : "ar";
+  const path = usePathname();
   return (
     <div className="pub">
       <header className="pub-top">
@@ -39,9 +41,9 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           <BrandMark />
           <span>Field-Ops</span>
         </div>
-        <a className="pill" href={typeof window === "undefined" ? `/${other}` : location.pathname.replace(/^\/(en|ar)/, `/${other}`)} lang={other}>
+        <Link className="pill" href={path} locale={other} lang={other}>
           {tr("nav.languageShort")}
-        </a>
+        </Link>
       </header>
       {children}
       <div className="foot" style={{ justifyContent: "center", gap: 20 }}>

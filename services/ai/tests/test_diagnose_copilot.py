@@ -87,8 +87,28 @@ def test_planner_arabic_and_ticket():
     assert [c["name"] for c in plan("كم المخزون من القطع؟", TOOLS)] == ["stock"]
     assert plan("reassign TKT-2026-042 to Omar", TOOLS)[0] == {
         "name": "reassign_ticket",
-        "args": {"code": "TKT-2026-042"},
+        "args": {"code": "TKT-2026-042", "technician": "Omar"},
     }
+
+
+@pytest.mark.parametrize(
+    "message,args",
+    [
+        ("Move TKT-2026-012 to Yusuf Rahman", {"code": "TKT-2026-012", "technician": "Yusuf"}),
+        ("give TKT-2026-012 to Arjun", {"code": "TKT-2026-012", "technician": "Arjun"}),
+        ("Reassign TKT-2026-012", {"code": "TKT-2026-012"}),
+        ("حوّل TKT-2026-012 إلى يوسف", {"code": "TKT-2026-012", "technician": "يوسف"}),
+    ],
+)
+def test_planner_reassign_words(message, args):
+    assert {"name": "reassign_ticket", "args": args} in plan(message, TOOLS)
+
+
+def test_planner_has_no_control_characters():
+    # A "\b" once landed in the file as a real backspace and silently broke "move" and "give".
+    import app.rules.planner as planner
+
+    assert "\x08" not in open(planner.__file__, encoding="utf8").read()
 
 
 def test_copilot_rules_route(client):

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import useSWR from "swr";
+import { actorLabel } from "@/lib/actor";
 import { fetcher, fileUrl, post } from "@/lib/api";
 import { fmtDateTime, fmtTime, formKey, minutesBetween, seconds, STOCK_TAG } from "@/lib/format";
 import { usePathname, useRouter } from "@/i18n/routing";
@@ -362,7 +363,7 @@ function TicketView({ code, onClose }: { code: string; onClose: () => void }) {
             <div className="tl mt">
               {(t.events ?? []).map((e) => (
                 <div key={e.id} className={e.type === "triaged" ? "ai" : e.type.startsWith("sla") || e.type === "unassigned" ? "crit" : ""}>
-                  {tr.has(`events.${e.type.replace(/\./g, "_")}`) ? tr(`events.${e.type.replace(/\./g, "_")}` as never) : e.type} · {fmtTime(e.createdAt, locale)} · {e.actor === "AI model" ? tr("common.aiModel") : e.actor === "Rules" ? tr("common.rules") : e.actor}
+                  {tr.has(`events.${e.type.replace(/\./g, "_")}`) ? tr(`events.${e.type.replace(/\./g, "_")}` as never) : e.type} · {fmtTime(e.createdAt, locale)} · {actorLabel(e.actor, tr as never)}
                 </div>
               ))}
             </div>

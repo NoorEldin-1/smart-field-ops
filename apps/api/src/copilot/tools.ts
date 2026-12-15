@@ -66,25 +66,25 @@ export async function lowStock(db: Db, part?: string) {
 export async function runTool(db: Db, tariffs: { kwh: number; m3: number }, name: string, args: ToolArgs, now = new Date()): Promise<object> {
   switch (name) {
     case "list_tickets": {
-      const t = await db.ticket.findMany({
-        where: { status: { in: [...ACTIVE_TICKETS] } },
-        include: { technician: true, site: true },
-        orderBy: [{ slaDueAt: "asc" }],
-        take: 8,
-      });
+      const where = { status: { in: [...ACTIVE_TICKETS] } };
+      const [t, total] = await Promise.all([
+        db.ticket.findMany({ where, include: { technician: true, site: true }, orderBy: [{ slaDueAt: "asc" }], take: 8 }),
+        db.ticket.count({ where }),
+      ]);
       return {
+        total,
         tickets: t.map((x) => ({ code: x.code, priority: x.priority, status: x.status, site: x.site.nameEn, technician: x.technician?.name ?? null })),
       };
     }
     case "sla_risk": {
-      const t = await db.ticket.findMany({
-        where: { status: { in: [...ACTIVE_TICKETS] }, respondedAt: null },
-        include: { site: true, technician: true },
-        orderBy: { slaDueAt: "asc" },
-        take: 5,
-      });
+      const waiting = { status: { in: [...ACTIVE_TICKETS] }, respondedAt: null };
+      const [t, late] = await Promise.all([
+        db.ticket.findMany({ where: { ...waiting, slaDueAt: { gt: now } }, include: { site: true, technician: true }, orderBy: { slaDueAt: "asc" }, take: 5 }),
+        db.ticket.count({ where: { ...waiting, slaDueAt: { lte: now } } }),
+      ]);
       return {
-        atRisk: t.map((x) => ({ code: x.code, priority: x.priority, site: x.site.nameEn, minutesLeft: minutesLeft(x.slaDueAt, now), technician: x.technician?.name ?? null })),
+        late,
+        atRisk: t.map((x) => ({ code: x.code, priority: x.priority, site: x.site.nameEn, siteAr: x.site.nameAr, minutesLeft: minutesLeft(x.slaDueAt, now), technician: x.technician?.name ?? null })),
       };
     }
     case "ticket": {

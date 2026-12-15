@@ -39,7 +39,10 @@ export function Copilot({ open, onClose }: { open: boolean; onClose: () => void 
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
   }, [open, onClose]);
-  useEffect(() => list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" }), [msgs]);
+  // Braces matter: newer browsers return a Promise from scrollTo, and React would call it as a cleanup.
+  useEffect(() => {
+    list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
+  }, [msgs]);
 
   const ask = async (text: string) => {
     const message = text.trim();
