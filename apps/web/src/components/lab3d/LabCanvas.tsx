@@ -46,7 +46,11 @@ export default function LabCanvas({
   const spots = PIN_SPOTS[type] ?? {};
   const controls = useRef<OrbitImpl | null>(null);
   const target = selected ? (spots[selected] ?? null) : null;
+  // Labels go to a layer React never renders into. drei's default target is the canvas
+  // wrapper React owns, which threw removeChild when the canvas unmounted.
+  const pins = useRef<HTMLDivElement>(null!);
   return (
+    <div className="lab-canvas">
     <Canvas shadows dpr={[1, 2]} camera={{ position: [5, 3.6, 6], fov: 40 }} style={{ touchAction: "none" }} aria-hidden="true">
       <color attach="background" args={["#E6E9E1"]} />
       <hemisphereLight args={["#ffffff", "#B8C3A9", 0.9]} />
@@ -59,7 +63,7 @@ export default function LabCanvas({
       <Gateway
         p={[3.6, 0, -1.8]}
         label={
-          <Html position={[0, 1.15, 0]} center distanceFactor={9} zIndexRange={[5, 0]}>
+          <Html position={[0, 1.15, 0]} center distanceFactor={9} zIndexRange={[5, 0]} portal={pins}>
             <span className="tag" style={{ whiteSpace: "nowrap" }}>
               {gatewayLabel}
             </span>
@@ -71,7 +75,7 @@ export default function LabCanvas({
         if (!p) return null;
         const on = s.signal === selected;
         return (
-          <Html key={s.id} position={p} center distanceFactor={8} zIndexRange={[10, 0]}>
+          <Html key={s.id} position={p} center distanceFactor={8} zIndexRange={[10, 0]} portal={pins}>
             <button
               type="button"
               className={`lab-pin${on ? " on" : ""}`}
@@ -92,5 +96,7 @@ export default function LabCanvas({
       <OrbitControls ref={controls as never} enablePan={false} minDistance={2.5} maxDistance={14} maxPolarAngle={Math.PI / 2.1} />
       <Focus target={target} controls={controls} />
     </Canvas>
+      <div ref={pins} className="lab-pins" />
+    </div>
   );
 }

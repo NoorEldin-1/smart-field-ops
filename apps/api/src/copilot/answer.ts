@@ -23,17 +23,21 @@ function line(r: Result, ar: boolean): string | null {
   if (x.needsConfirmation) return ar ? `اقتراح بانتظار تأكيدك: ${x.proposal}.` : `Proposal waiting for your confirmation: ${x.proposal}.`;
   switch (r.tool) {
     case "sla_risk": {
+      // atRisk holds only tickets still inside their deadline; late counts the ones past it.
       const a = (x.atRisk as R[]) ?? [];
-      if (!a.length) return ar ? "لا توجد بلاغات بانتظار الاستجابة." : "No ticket is waiting for a response.";
-      const late = a.filter((t) => (t.minutesLeft as number) <= 0).length;
+      const late = (x.late as number) ?? 0;
+      if (!a.length && !late) return ar ? "لا توجد بلاغات بانتظار الاستجابة." : "No ticket is waiting for a response.";
+      if (!a.length) return ar ? `${late} بلاغات تجاوزت المهلة ولم يُستجب لها بعد.` : `${late} tickets are past their deadline with no response yet.`;
       const first = a[0];
       return ar
-        ? `أقرب بلاغ للمهلة ${first.code} في ${first.site}، بقي ${first.minutesLeft} دقيقة${late ? `، و${late} تجاوزت المهلة` : ""}.`
+        ? `أقرب بلاغ للمهلة ${first.code} في ${first.siteAr ?? first.site}، بقي ${first.minutesLeft} دقيقة${late ? `، و${late} تجاوزت المهلة` : ""}.`
         : `${first.code} at ${first.site} is closest to its deadline with ${first.minutesLeft} minutes left${late ? `; ${late} already past it` : ""}.`;
     }
     case "list_tickets": {
       const t = (x.tickets as R[]) ?? [];
-      return ar ? `${t.length} بلاغات نشطة: ${t.slice(0, 4).map((i) => i.code).join("، ")}.` : `${t.length} active tickets: ${t.slice(0, 4).map((i) => i.code).join(", ")}.`;
+      const n = (x.total as number) ?? t.length;
+      const more = n > 4 ? (ar ? ` و${n - 4} غيرها` : ` and ${n - 4} more`) : "";
+      return ar ? `${n} بلاغات نشطة: ${t.slice(0, 4).map((i) => i.code).join("، ")}${more}.` : `${n} active tickets: ${t.slice(0, 4).map((i) => i.code).join(", ")}${more}.`;
     }
     case "ticket":
       return ar
