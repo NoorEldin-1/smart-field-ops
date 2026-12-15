@@ -44,13 +44,14 @@ export class AiClient {
   }
 
   /** Strict validation: anything that does not match the contract fails the report. */
-  async triage(input: { text: string; language: string; site: string; photo?: UploadedBlob }): Promise<TriageResult> {
+  async triage(input: { text: string; language: string; site: string; photo?: UploadedBlob; extras?: UploadedBlob[] }): Promise<TriageResult> {
     const form = new FormData();
     form.append("text", input.text);
     form.append("language", input.language);
     form.append("site", input.site);
     if (input.photo) form.append("photo", new Blob([new Uint8Array(input.photo.buffer)], { type: input.photo.mimetype }), input.photo.originalname || "photo.jpg");
-    const raw = await this.post("/triage", form);
+    for (const f of input.extras ?? []) form.append("extras", new Blob([new Uint8Array(f.buffer)], { type: f.mimetype }), f.originalname || "file");
+    const raw = await this.post("/triage", form, 90_000);
     const parsed = TriageResult.safeParse(raw);
     if (!parsed.success) {
       this.log.error(`Invalid triage result: ${parsed.error.message}`);

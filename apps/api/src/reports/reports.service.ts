@@ -63,7 +63,7 @@ export class ReportsService {
     if (!text && !photo && !attachments.length) throw new BadRequestException("Add a photo, a voice note or a few words");
 
     const t2 = performance.now();
-    let triage = await this.ai.triage({ text, language, site: site.nameEn, photo });
+    let triage = await this.ai.triage({ text, language, site: site.nameEn, photo, extras: extra });
     steps.push({ name: "triage", ms: Math.round(performance.now() - t2) });
 
     // Rule: a reporter saying someone is in danger makes it critical, whatever the model said.
