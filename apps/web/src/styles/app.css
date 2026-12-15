@@ -55,6 +55,9 @@ html,body{overflow-x:clip}
 /* Labs */
 .lab-grid{grid-template-columns:8fr 4fr}
 .lab-stage{position:relative;height:460px;background:linear-gradient(#EEF0E9,#DCE0D5)}
+.lab-canvas{position:relative;width:100%;height:100%}
+.lab-pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab-pins .lab-pin{pointer-events:auto}
 .lab-loading{height:100%;background:linear-gradient(#EEF0E9,#DCE0D5)}
 .lab-hint{position:absolute;bottom:10px;inset-inline-start:16px;pointer-events:none}
 .lab-pin{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;cursor:pointer;font:inherit;transform:translateY(-50%)}

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { post, SettingsResponse } from "@/lib/api";
+import { actorLabel } from "@/lib/actor";
 import { fmtTime } from "@/lib/format";
 import { AlertDetailDto, SEVERITY_TAG, wasteSar } from "@/lib/pulse";
 import { LiveSpark } from "../assets/HealthRing";
@@ -187,6 +188,7 @@ function Evidence({ a }: { a: AlertDetailDto }) {
 
 function Timeline({ a }: { a: AlertDetailDto }) {
   const t = useTranslations("alerts.timeline");
+  const tAll = useTranslations();
   const locale = useLocale();
   return (
     <div className="card mt">
@@ -194,7 +196,7 @@ function Timeline({ a }: { a: AlertDetailDto }) {
       <div className="tl mt" data-testid="timeline">
         {a.timeline.map((e, i) => (
           <div key={i} className={e.type === "diagnosed" ? "ai" : e.type === "escalated" ? "crit" : ""}>
-            {t.has(e.type) ? t(e.type) : e.type} · {fmtTime(e.at, locale)} · {e.actor}
+            {t.has(e.type) ? t(e.type) : e.type} · {fmtTime(e.at, locale)} · {actorLabel(e.actor, tAll as never)}
           </div>
         ))}
       </div>
