@@ -67,10 +67,6 @@ export function Header({ onSearch, onAsk }: { onSearch: () => void; onAsk: () =>
         <Link className="pill hide-sm" href="/r/DAT" target="_blank">
           <Icon name="arrow" /> <span>{t("publicForm")}</span>
         </Link>
-        <Link className="pill dark" href="/report" aria-label={t("report")}>
-          <Icon name="plus" />
-          <span>{t("report")}</span>
-        </Link>
         <a className="round" href={`/${other}${path === "/" ? "" : path}${query ? `?${query}` : ""}`} aria-label={t("language")} lang={other}>
           <b style={{ fontSize: 12 }}>{t("languageShort")}</b>
         </a>

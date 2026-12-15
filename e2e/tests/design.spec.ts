@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { noConsoleErrors, resetDemo } from "./helpers";
 
-const PAGES = ["/en", "/en/tickets", "/en/report", "/en/approvals", "/en/store", "/en/technicians", "/en/settings", "/en/r/DAT", "/ar", "/ar/tickets"];
+const PAGES = ["/en", "/en/tickets", "/en/approvals", "/en/store", "/en/technicians", "/en/settings", "/en/r/DAT", "/ar", "/ar/tickets"];
 
 test.beforeEach(async ({ request }) => resetDemo(request));
 

@@ -38,7 +38,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     const title = (x: { titleEn: string; titleAr: string }) => (locale === "ar" ? x.titleAr : x.titleEn);
     const pages: [string, string][] = [
       ["/", "nav.command"], ["/tickets", "nav.tickets"], ["/approvals", "nav.approvals"], ["/store", "nav.store"],
-      ["/technicians", "nav.technicians"], ["/settings", "nav.settings"], ["/report", "nav.report"],
+      ["/technicians", "nav.technicians"], ["/settings", "nav.settings"],
     ];
     return [
       {
