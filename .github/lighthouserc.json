@@ -1,11 +1,22 @@
 {
   "ci": {
     "collect": {
-      "url": ["http://localhost:3000/en", "http://localhost:3000/en/tickets", "http://localhost:3000/en/r/DAT"],
+      "url": [
+        "http://localhost:3000/en",
+        "http://localhost:3000/en/tickets",
+        "http://localhost:3000/en/r/DAT",
+        "http://localhost:3000/en/assets",
+        "http://localhost:3000/en/labs"
+      ],
       "numberOfRuns": 1,
       "settings": { "preset": "desktop" }
     },
-    "assert": { "assertions": { "categories:accessibility": ["error", { "minScore": 0.9 }] } },
+    "assert": {
+      "assertMatrix": [
+        { "matchingUrlPattern": ".*", "assertions": { "categories:accessibility": ["error", { "minScore": 0.9 }] } },
+        { "matchingUrlPattern": ".*/labs$", "assertions": { "categories:performance": ["error", { "minScore": 0.8 }] } }
+      ]
+    },
     "upload": { "target": "filesystem", "outputDir": ".lighthouseci" }
   }
 }

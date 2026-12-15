@@ -51,6 +51,22 @@ it("a night-waste story rewrites the meter's past nights", async () => {
   await request(app.getHttpServer()).post("/demo/heal-all").expect(201);
 });
 
+it("scenarios: a spoken report becomes a ticket, a machine scenario sets the autonomy", async () => {
+  const http = request(app.getHttpServer());
+  const r = (await http.post("/demo/scenario/urdu-breaker").expect(201)).body;
+  expect(r.open).toMatch(/^\/tickets\?ticket=TKT-/);
+  const t = await prisma.ticket.findUniqueOrThrow({ where: { code: r.ticket } });
+  expect(t.category).toBe("ELECTRICAL");
+  const d = (await http.post("/demo/scenario/drain-autopilot").expect(201)).body;
+  expect(d).toMatchObject({ open: "/alerts", assets: ["KDC-CRAC-01"] });
+  expect((await prisma.setting.findUniqueOrThrow({ where: { key: "autonomy.level" } })).value).toBe("AUTOPILOT");
+  const w = (await http.post("/demo/scenario/night-waste").expect(201)).body;
+  expect(w.assets).toEqual(["DRC-WM-01", "RHQ-PM-L5"]);
+  await http.post("/demo/scenario/nope").expect(404);
+  await http.post("/demo/heal-all").expect(201);
+  await prisma.setting.update({ where: { key: "autonomy.level" }, data: { value: "ASSISTED" } });
+});
+
 it("every demo route is hidden when DEMO_MODE=false", async () => {
   process.env.DEMO_MODE = "false";
   try {
@@ -60,6 +76,8 @@ it("every demo route is hidden when DEMO_MODE=false", async () => {
     await http.post("/demo/heal-all").expect(404);
     await http.post("/demo/reset").expect(404);
     await http.get("/demo/catalog").expect(404);
+    await http.post("/demo/scenario/urdu-breaker").expect(404);
+    await http.post("/demo/stories/bearing").expect(404);
   } finally {
     delete process.env.DEMO_MODE;
   }

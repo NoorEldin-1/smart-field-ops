@@ -38,7 +38,8 @@
     "notifications": "Notifications",
     "assets": "Asset Pulse",
     "alerts": "Alerts",
-    "ask": "Ask Field-Ops"
+    "ask": "Ask Field-Ops",
+    "labs": "Labs"
   },
   "priority": {
     "CRITICAL": "Critical",
@@ -487,7 +488,8 @@
     "demoNote": "Restores the sample sites, technicians and 36 parts, and deletes every ticket.",
     "reset": "Reset demo data",
     "resetConfirm": "Press again to confirm",
-    "resetDone": "Demo data restored"
+    "resetDone": "Demo data restored",
+    "scenarios": "Scenarios from the demo story: each one opens the screen that shows it."
   },
   "public": {
     "title": "Report a problem",
@@ -863,5 +865,63 @@
     "confirm": "Confirm",
     "reassigned": "{code} moved to {tech}.",
     "drafted": "Purchase request {code} drafted."
+  },
+  "labs": {
+    "title": "Labs",
+    "sub": "No real machine is connected yet, so the Demo lab plays the building. The detector is never told: it has to find the fault in the readings.",
+    "sensorLab": "Sensor lab",
+    "demoLab": "Demo lab",
+    "pickAsset": "Machine",
+    "gateway": "Gateway · drawn, not connected",
+    "hint": "Drag to turn, scroll or pinch to zoom, click a sensor to look at it closely.",
+    "measures": "Measures",
+    "sends": "Sends",
+    "every5s": "every 5 s",
+    "range": "Can read",
+    "warning": "Warning",
+    "critical": "Critical",
+    "path": {
+      "title": "The path of a reading",
+      "following": "Following: {name}",
+      "sensor": "Sensor",
+      "every5s": "every 5 s",
+      "gateway": "Gateway",
+      "gatewaySub": "Collects the sensors at {site}",
+      "network": "Network",
+      "networkSub": "Carries the reading",
+      "entrance": "Entrance",
+      "entranceSub": "Checked and stored {time}",
+      "detector": "Detector",
+      "detectorSub": "Ran {time} · health {score}/100",
+      "alert": "Alert",
+      "noAlert": "No alert",
+      "workOrder": "Work order",
+      "waiting": "Waiting for a person",
+      "drawn": "Drawn, not connected"
+    },
+    "demo": {
+      "startTitle": "Start a fault",
+      "stories": "Ready-made stories",
+      "asset": "Asset",
+      "fault": "Fault",
+      "grows": "Grows over",
+      "r1": "1 min",
+      "r10": "10 min",
+      "r60": "1 hour",
+      "expect1": "Alert in about 2 to 3 minutes. A critical alert sounds the alarm until the alert is opened.",
+      "expect10": "Alert in about 7 to 10 minutes, as the fault grows.",
+      "expect60": "Alert in about 30 to 45 minutes: closest to a real fault.",
+      "backdated": "This story rewrites the last {h} hours of history, so the nightly check finds it within a minute.",
+      "start": "Start the fault",
+      "started": "Fault started. Watch the asset and the alerts.",
+      "running": "Faults running",
+      "healAll": "Make everything healthy",
+      "healed": "Every machine is healthy again.",
+      "noneRunning": "No fault running",
+      "noneRunningBody": "Every machine is running as it should.",
+      "stop": "Stop",
+      "stopped": "Fault stopped.",
+      "effect": "Effect {p}% · Started by {by}"
+    }
   }
 }

@@ -51,3 +51,22 @@ textarea.bare-area{width:100%;border:0;background:none;outline:0;font:inherit;re
 /* Off-screen panels must not widen the page (RTL slides them left) or show in full-page captures. */
 html,body{overflow-x:clip}
 .toast:not(.on){visibility:hidden;transition:transform .45s,visibility 0s .45s}
+
+/* Labs */
+.lab-grid{grid-template-columns:8fr 4fr}
+.lab-stage{position:relative;height:460px;background:linear-gradient(#EEF0E9,#DCE0D5)}
+.lab-loading{height:100%;background:linear-gradient(#EEF0E9,#DCE0D5)}
+.lab-hint{position:absolute;bottom:10px;inset-inline-start:16px;pointer-events:none}
+.lab-pin{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;cursor:pointer;font:inherit;transform:translateY(-50%)}
+.lab-pin span{background:#fff;border:1px solid var(--line);border-inline-start:3px solid var(--c);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 4px 10px -6px rgba(0,0,0,.35)}
+.lab-pin em{font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap;opacity:0;transition:opacity .2s}
+.lab-pin i{order:2;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px rgba(255,255,255,.8)}
+.lab-pin:hover em,.lab-pin.on em{opacity:1}
+.lab-pin.on span{background:var(--ink);color:#fff}
+.lab-row{width:100%;padding:7px 0;font-size:12.5px;border-bottom:1px solid var(--line);text-align:start}
+.lab-row[aria-pressed=true]{color:var(--ai)}
+.path7{grid-template-columns:repeat(7,minmax(0,1fr))}
+.chip.story{background:var(--sim-bg);border-color:#D6CEEA;color:var(--sim)}
+.chip.story.on{background:var(--sim);border-color:var(--sim);color:#fff}
+@media (max-width:1100px){.lab-grid{grid-template-columns:1fr}.path7{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){.lab-stage{height:360px}.path7{grid-template-columns:repeat(2,minmax(0,1fr))}}

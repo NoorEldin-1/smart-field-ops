@@ -1,4 +1,5 @@
 "use client";
+import { DemoScenarios } from "./DemoScenarios";
 import { DEFAULT_SETTINGS } from "@sfo/shared";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -170,6 +171,7 @@ export function SettingsPage() {
               {resetMsg}
             </p>
           )}
+          {data?.demoMode !== false && <DemoScenarios />}
         </div>
       </div>
       <div className="card mt">
