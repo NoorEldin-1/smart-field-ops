@@ -53,6 +53,7 @@ export function toDto(t: Row, opts: { withToken?: boolean } = {}): TicketDto {
     form: t.form as TicketDto["form"],
     site: { code: t.site.code, nameEn: t.site.nameEn, nameAr: t.site.nameAr },
     area: t.area,
+    danger: t.danger,
     technician: t.technician
       ? { id: t.technician.id, name: t.technician.name, trade: t.technician.trade, phone: t.technician.phone }
       : null,

@@ -35,6 +35,7 @@ export interface TicketFilter {
   source?: string[];
   active?: boolean;
   review?: boolean;
+  site?: string;
 }
 
 const ACTIVE: TicketStatus[] = ["OPEN", "PARTS_READY", "IN_PROGRESS"];
@@ -174,6 +175,7 @@ export class TicketsService {
     if (f.source?.length) where.source = { in: f.source as TicketSource[] };
     if (f.active) where.status = { in: ACTIVE };
     if (f.review) where.needsReview = true;
+    if (f.site) where.site = { code: f.site };
     const rows = await this.prisma.ticket.findMany({ where, include: ticketInclude, take: 200, orderBy: { createdAt: "desc" } });
     const done = (s: TicketStatus) => (s === "RESOLVED" ? 1 : 0);
     rows.sort(

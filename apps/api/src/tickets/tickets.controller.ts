@@ -13,7 +13,7 @@ export class TicketsController {
   find(@Query() q: Record<string, string>) {
     return this.tickets.list({
       priority: list(q.priority), category: list(q.category), source: list(q.source),
-      active: q.active === "true", review: q.review === "true",
+      active: q.active === "true", review: q.review === "true", site: q.site?.toUpperCase(),
     });
   }
 

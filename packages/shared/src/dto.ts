@@ -57,6 +57,7 @@ export interface TicketDto {
   form: { template: string; fields: Record<string, string | boolean | string[]> };
   site: { code: string; nameEn: string; nameAr: string };
   area: string | null;
+  danger: boolean;
   technician: { id: string; name: string; trade: Trade; phone: string } | null;
   reporterName: string;
   stockStatus: StockStatus | null;
