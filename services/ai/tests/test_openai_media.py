@@ -91,3 +91,42 @@ def test_route_passes_extra_files_to_the_model(monkeypatch):
     )
     assert r.status_code == 200
     assert seen["types"] == ["image/png", "image/png", "application/pdf"]
+
+
+def test_arabic_briefing_asks_for_arabic_names_and_no_field_names(monkeypatch):
+    seen = {}
+
+    class Spy:
+        name = "ai"
+
+        async def write(self, *, system, prompt, max_tokens=400):
+            seen["system"] = system
+            return "ابدأ بالبلاغ TKT-2026-001."
+
+    monkeypatch.setattr("app.routes.briefing.get_provider", lambda: Spy())
+    r = TestClient(app).post("/briefing", json={"language": "ar", "criticalOpen": 1})
+    assert r.json()["source"] == "ai"
+    assert "nameAr" in seen["system"] and "Arabic" in seen["system"] and "JSON key" in seen["system"]
+
+
+def test_rules_planner_understands_arabic_move():
+    from app.rules.planner import plan
+
+    calls = plan("انقل TKT-2026-003 لخالد العتيبي", ["ticket", "reassign_ticket"])
+    assert calls == [{"name": "reassign_ticket", "args": {"code": "TKT-2026-003", "technician": "خالد"}}]
+    assert plan("عادي TKT-2026-003", ["ticket", "reassign_ticket"])[0]["name"] == "ticket"
+
+
+def test_copilot_keeps_an_action_the_model_missed(monkeypatch):
+    from app.routes.copilot import AiPlan, Call
+
+    class LookOnly:
+        name = "ai"
+
+        async def structured(self, **_):
+            return AiPlan(calls=[Call(name="ticket", args={"code": "TKT-2026-003"})])
+
+    monkeypatch.setattr("app.routes.copilot.get_provider", lambda: LookOnly())
+    tools = [{"name": "ticket", "args": ["code"]}, {"name": "reassign_ticket", "args": ["code", "technician"]}]
+    body = TestClient(app).post("/copilot", json={"message": "انقل TKT-2026-003 لخالد", "tools": tools}).json()
+    assert body["calls"][0]["name"] == "reassign_ticket"
