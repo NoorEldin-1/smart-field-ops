@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Field-Ops AI — Design reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<!--
+  DESIGN REFERENCE for Smart Field-Ops AI.
+  Direction: "sage command center" (Pinterest option 2), applied to facilities management.
+  Every screen of the product is here, with demo data. The real build must match tokens,
+  layout, components and copy. Static file: no backend. Toggle EN/AR in the header.
+-->
+<style>
+:root{
+  --canvas:#A9B2A1;      /* outer sage */
+  --frame:#ECEDE6;       /* app frame */
+  --card:#F8F8F4;        /* cards */
+  --card-2:#F1F2EC;      /* inset panels */
+  --ink:#1D231F;         /* text, primary buttons */
+  --ink-2:#4A524C;
+  --muted:#7A8278;
+  --line:#DCDFD5;
+  --crit:#B9442F;  --crit-bg:#F6E4DE;
+  --warn:#B9802A;  --warn-bg:#F5EBD8;
+  --ok:#3E7A57;    --ok-bg:#E1EEE4;
+  --ai:#2D6B67;    --ai-bg:#DDEBE8;
+  --sim:#6A5A9B;   --sim-bg:#ECE8F5;
+  --r-xl:28px; --r-lg:20px; --r-md:14px; --r-sm:10px;
+  --shadow:0 1px 0 rgba(29,35,31,.04),0 8px 24px -12px rgba(29,35,31,.18);
+  --font:"Geist","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --mono:"Geist Mono",ui-monospace,monospace;
+}
+html[lang=ar]{--font:"IBM Plex Sans Arabic","Geist",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--canvas);font-family:var(--font);color:var(--ink);font-size:14px;line-height:1.45;padding:28px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--ai);outline-offset:2px;border-radius:8px}
+.code{font-family:var(--mono);font-size:12px;direction:ltr;unicode-bidi:isolate}
+
+.app{max-width:1440px;margin:0 auto;background:var(--frame);border-radius:var(--r-xl);padding:18px 26px 34px;box-shadow:0 30px 60px -30px rgba(20,30,20,.35)}
+
+/* header */
+.top{display:flex;align-items:center;gap:12px 16px;padding:4px 0 18px;flex-wrap:wrap}
+.top .nav{order:3;margin-inline:0;width:100%;justify-content:center;scrollbar-width:none}
+.top .tools{margin-inline-start:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;white-space:nowrap}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center}
+.nav{display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin-inline:auto;overflow-x:auto;max-width:100%}
+.nav button{padding:7px 11px;border-radius:999px;font-size:12.5px;color:var(--ink-2);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.nav button[aria-current=page]{background:var(--frame);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
+.nav .n{font-size:11px;color:var(--muted)}
+.nav .n.c{color:var(--crit);font-weight:600}
+.tools{display:flex;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;white-space:nowrap}
+.pill.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.round{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#C9B79C,#7E6A55);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+
+.greet{color:var(--muted);font-size:13px}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:6px 0 16px;flex-wrap:wrap}
+h1{font-size:34px;font-weight:500;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
+h2{font-size:17px;font-weight:600;letter-spacing:-.01em}
+h3{font-size:14px;font-weight:600}
+.sub{color:var(--muted);font-size:13px;max-width:70ch}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--card-2);border:1px solid var(--line);color:var(--ink-2);white-space:nowrap;font-weight:500}
+.tag.crit{background:var(--crit-bg);border-color:#EBC9BF;color:var(--crit)}
+.tag.warn{background:var(--warn-bg);border-color:#EAD5AE;color:var(--warn)}
+.tag.ok{background:var(--ok-bg);border-color:#C3DCCB;color:var(--ok)}
+.tag.ai{background:var(--ai-bg);border-color:#BCD8D3;color:var(--ai)}
+.tag.sim{background:var(--sim-bg);border-color:#D6CEEA;color:var(--sim)}
+.tag.solid-crit{background:var(--crit);color:#fff;border-color:var(--crit)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.live .dot{animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ic{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);flex:none}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:1fr 1fr}
+.g-7-5{grid-template-columns:7fr 5fr}
+.mt{margin-top:14px}
+.big{font-size:34px;font-weight:500;letter-spacing:-.03em;line-height:1}
+.big small{font-size:14px;color:var(--muted);font-weight:400;margin-inline-start:4px}
+.delta{font-size:12px;color:var(--muted);margin-top:6px;display:flex;gap:6px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:var(--ink);color:#fff;font-weight:500;font-size:13px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:12px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.hr{height:1px;background:var(--line);margin:12px 0}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.seg{display:flex;gap:2px;background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{padding:5px 12px;border-radius:999px;font-size:12.5px;color:var(--ink-2)}
+.seg button.on{background:var(--ink);color:#fff}
+.list>*+*{border-top:1px solid var(--line)}
+.thumb{width:48px;height:48px;border-radius:12px;flex:none;overflow:hidden;background:var(--card-2);border:1px solid var(--line);display:grid;place-items:center}
+.view{display:none}
+.view.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* hero */
+.hero{position:relative;background:var(--card-2);border-radius:var(--r-xl);border:6px solid var(--card);box-shadow:var(--shadow);min-height:600px;overflow:hidden}
+.hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.float{position:absolute;background:rgba(248,248,244,.94);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow)}
+.brief{inset-inline-start:16px;top:16px;width:300px}
+.gauge{inset-inline-end:16px;bottom:16px;width:250px}
+.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:auto}
+.pin .lbl{background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:11.5px;box-shadow:var(--shadow);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.pin .lbl.crit{background:var(--crit-bg);border-color:#E7BDB1;color:var(--crit)}
+.pin .lbl.warn{background:var(--warn-bg);border-color:#E5CB9C;color:#8A5E1A}
+.pin .lbl.ai{background:var(--ai-bg);border-color:#B6D5CF;color:var(--ai)}
+.pin .stem{width:1px;height:26px;background:var(--ink-2)}
+.pin .head{width:14px;height:14px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--ink-2)}
+.need{border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;font-size:12.5px}
+.need.crit{background:var(--crit-bg)}
+.need.warn{background:var(--warn-bg)}
+
+/* tickets */
+.tk{display:flex;gap:14px;padding:14px 4px;align-items:center;cursor:pointer;border-radius:12px}
+.tk:hover{background:var(--card-2)}
+.tk .meta{display:flex;gap:12px;color:var(--muted);font-size:12px;flex-wrap:wrap;margin-top:3px}
+.tk .end{margin-inline-start:auto;text-align:end;font-size:12px;white-space:nowrap}
+.prio{width:4px;align-self:stretch;border-radius:4px}
+.approval{background:#FBF3E3;border:1px solid #EBD9B3;border-radius:16px;padding:14px}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.kv div span{display:block;font-size:11px;color:var(--muted)}
+
+/* drawers */
+.scrim{position:fixed;inset:0;background:rgba(29,35,31,.35);display:none;z-index:20}
+.scrim.on{display:block}
+.drawer{position:fixed;top:14px;bottom:14px;inset-inline-end:14px;width:min(980px,calc(100% - 28px));background:var(--frame);border-radius:var(--r-xl);z-index:21;transform:translateX(110%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:auto;padding:22px}
+html[dir=rtl] .drawer{transform:translateX(-110%)}
+.drawer.on{transform:none!important}
+.field{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.field span{display:block;font-size:11px;color:var(--muted)}
+.field.crit{background:var(--crit-bg);border-color:#EBC9BF}
+.field.crit b{color:var(--crit)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-weight:500;color:var(--muted);font-size:12px;text-align:start;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.shelf{background:var(--ink);color:#fff;border-radius:7px;padding:3px 8px;font-family:var(--mono);font-size:11px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.step{border-top:3px solid var(--line);padding-top:8px;font-size:12px}
+.step.done{border-color:var(--ok)}
+.step.now{border-color:var(--warn)}
+.step b{display:block;font-size:13px}
+.tl{position:relative;padding-inline-start:18px}
+.tl::before{content:"";position:absolute;inset-inline-start:4px;top:6px;bottom:6px;width:1px;background:var(--line)}
+.tl>div{position:relative;padding:5px 0;font-size:12.5px}
+.tl>div::before{content:"";position:absolute;inset-inline-start:-18px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.tl>div.ai::before{background:var(--ai)}
+.tl>div.crit::before{background:var(--crit)}
+.ai-panel{border-radius:16px;background:linear-gradient(180deg,var(--ai-bg),var(--card) 60%);border:1px solid #C6DED9;padding:16px}
+
+/* phone */
+.phone{width:340px;border-radius:44px;background:var(--ink);padding:12px;box-shadow:0 30px 50px -20px rgba(0,0,0,.4);flex:none}
+.screen{background:var(--card);border-radius:34px;overflow:hidden;min-height:660px;padding:18px 16px}
+.photo{height:190px;border-radius:18px;position:relative;overflow:hidden;background:#BFC4B8}
+.rec{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;background:#fff}
+.wave{display:flex;gap:2px;align-items:center;height:22px;flex:1}
+.wave i{width:3px;border-radius:2px;background:var(--ink-2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;background:#fff}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.flow{display:grid;gap:10px}
+.flow .st{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.flow .st.run{border-color:var(--ai);box-shadow:0 0 0 3px var(--ai-bg)}
+.flow .st .t{margin-inline-start:auto;font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* assets */
+.asset{padding:16px}
+.ring{width:54px;height:54px;flex:none}
+.waste{background:#F7EDD6;border:1px solid #E9D3A4;border-radius:16px;padding:12px 16px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.drv{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+.drv .r{font-size:12.5px}
+.drv .r .bar{margin:5px 0}
+
+/* toast */
+.toast{position:fixed;bottom:22px;inset-inline-end:22px;width:380px;background:var(--card);border-radius:18px;border:1px solid var(--line);box-shadow:0 20px 40px -16px rgba(0,0,0,.35);padding:16px;border-inline-start:5px solid var(--crit);z-index:30;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.9,.2,1.1)}
+.toast.on{transform:none}
+
+/* copilot */
+.copilot{visibility:hidden;position:fixed;top:14px;bottom:14px;inset-inline-end:14px;width:420px;background:var(--card);border-radius:var(--r-xl);z-index:25;box-shadow:0 30px 60px -20px rgba(0,0,0,.35);display:flex;flex-direction:column;transform:translateX(120%);transition:transform .35s}
+html[dir=rtl] .copilot{transform:translateX(-120%)}
+.copilot.on{transform:none!important;visibility:visible}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:13px}
+.msg.me{background:var(--ink);color:#fff;margin-inline-start:auto;border-end-end-radius:4px}
+.msg.bot{background:var(--card-2);border:1px solid var(--line);border-end-start-radius:4px}
+.toolrun{font-size:11.5px;color:var(--ai);display:flex;gap:6px;align-items:center;margin:4px 0}
+
+.sitecard{padding:0;overflow:hidden}
+.sitecard .scn{height:170px;background:var(--card-2);position:relative}
+.sitecard .scn svg{width:100%;height:100%}
+.sitecard .b{padding:14px 16px}
+.badge-float{position:absolute;top:10px;inset-inline-start:10px}
+.foot{margin-top:28px;display:flex;justify-content:space-between;color:var(--muted);font-size:12px;flex-wrap:wrap;gap:8px}
+
+@media (max-width:1100px){.g4{grid-template-columns:1fr 1fr}.g-7-5,.g3{grid-template-columns:1fr}.brief{position:relative;inset:auto;width:auto;margin:12px}.gauge{display:none}}
+@media (max-width:700px){body{padding:8px}.app{padding:12px}.g4,.g2{grid-template-columns:1fr}.kv{grid-template-columns:1fr 1fr}.steps{grid-template-columns:repeat(3,1fr)}.nav{order:3;width:100%}.top{flex-wrap:wrap}.phone{width:100%}.hero{min-height:620px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 10 8l4 6 2-3 4 7"/></svg></span><span>Field-Ops</span></div>
+    <nav class="nav" id="nav" aria-label="Main">
+      <button data-v="command" aria-current="page"><span data-i="nav.command">Command center</span></button>
+      <button data-v="tickets"><span data-i="nav.tickets">Tickets</span><span class="n c">7</span></button>
+      <button data-v="approvals"><span data-i="nav.approvals">Approvals</span><span class="n">3</span></button>
+      <button data-v="store"><span data-i="nav.store">Storehouse</span><span class="n">4</span></button>
+      <button data-v="dispatch"><span data-i="nav.dispatch">Technicians</span></button>
+      <button data-v="assets"><span data-i="nav.assets">Asset Pulse</span></button>
+      <button data-v="alerts"><span data-i="nav.alerts">Alerts</span><span class="n c">5</span></button>
+      <button data-v="labs"><span data-i="nav.labs">Labs</span></button>
+      <button data-v="settings"><span data-i="nav.settings">Settings</span></button>
+    </nav>
+    <div class="tools">
+      <button class="pill" id="pubOpen">↗ Public form</button>
+      <button class="pill" data-v="report"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-i="report.btn">Report a fault</span></button>
+      <button class="pill dark" id="askBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg><span data-i="ask">Ask Field-Ops</span></button>
+      <button class="round" id="langBtn" aria-label="Language"><b style="font-size:12px" id="langLbl">ع</b></button>
+      <button class="round" aria-label="Notifications" id="bellBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg></button>
+      <div class="avatar" title="Supervisor">MS</div>
+    </div>
+  </header>
+
+  <!-- ================= COMMAND CENTER ================= -->
+  <section class="view on" id="v-command">
+    <div class="greet" data-i="greet">Good morning, Maha · Tuesday 15 December</div>
+    <div class="pagehead">
+      <h1><span data-i="cc.title">Command center</span> <span class="tag sim"><span data-i="sample">Sample data</span></span></h1>
+      <div class="row"><span class="tag ok live"><span class="dot"></span><span data-i="live">Live</span> · 09:42 AST</span><span class="pill"><span data-i="range">Today · 5 sites</span></span></div>
+    </div>
+
+    <div class="hero" id="hero">
+      <svg class="scene" id="heroScene" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      <div id="heroPins"></div>
+      <div class="float brief">
+        <div class="row between"><div class="row"><span class="ic" style="color:var(--ai)">✦</span><h3 data-i="brief.t">Operations briefing</h3></div><span class="tag ai">AI model</span></div>
+        <p class="small mt" style="color:var(--ink-2)" data-i="brief.p">Two critical faults sit at Khobar Data Center, both feeding the server room. Chiller 1 vibration is 3.4× its usual level; a technician is 12 minutes away with both bearings reserved. A hidden leak at Block A costs about 2,750 SAR a month.</p>
+        <div class="small muted mt" data-i="brief.src">Written by the AI model from 93 sensors and 7 tickets · 09:40</div>
+        <h3 class="mt" style="font-size:12.5px" data-i="needs">Needs attention</h3>
+        <div class="grid" style="gap:8px;margin-top:8px">
+          <div class="need crit"><span>●</span><div><b data-i="n1">Chiller 1 vibration past critical</b><div class="muted" data-i="n1s">KDC-CH-01 · technician dispatched</div></div></div>
+          <div class="need warn"><span>●</span><div><b data-i="n2">2 work orders wait for your approval</b><div class="muted" data-i="n2s">Assisted mode · leak and belt slip</div></div></div>
+        </div>
+        <h3 class="mt" style="font-size:12.5px" data-i="health">Service health</h3>
+        <div class="grid" style="gap:9px;margin-top:8px">
+          <div><div class="row between small"><span data-i="sla">SLA compliance</span><b>96.4%</b></div><div class="bar" style="margin-top:4px"><i style="width:96%;background:var(--ink)"></i></div></div>
+          <div><div class="row between small"><span data-i="fleet">Fleet health</span><b>88 / 100</b></div><div class="bar" style="margin-top:4px"><i style="width:88%;background:var(--ok)"></i></div></div>
+          <div><div class="row between small"><span data-i="parts">Parts ready on time</span><b>81%</b></div><div class="bar" style="margin-top:4px"><i style="width:81%;background:var(--warn)"></i></div></div>
+        </div>
+      </div>
+      <div class="float gauge">
+        <div class="row between"><h3 data-i="g.t">Response clock</h3><span class="ic">↗</span></div>
+        <svg viewBox="0 0 200 120" style="width:100%;margin-top:6px"><path d="M20 105a80 80 0 0 1 160 0" fill="none" stroke="#E3E5DC" stroke-width="12" stroke-linecap="round"/><path d="M20 105a80 80 0 0 1 128-64" fill="none" stroke="var(--ok)" stroke-width="12" stroke-linecap="round"/><text x="100" y="92" text-anchor="middle" font-size="30" font-weight="500" fill="#1D231F">7.1s</text><text x="100" y="110" text-anchor="middle" font-size="10" fill="#7A8278">avg AI triage</text></svg>
+        <div class="row between small" style="text-align:center"><div><b>4</b><div class="muted" data-i="g1">on time</div></div><div><b style="color:var(--crit)">1</b><div class="muted" data-i="g2">at risk</div></div><div><b>0</b><div class="muted" data-i="g3">breached</div></div></div>
+      </div>
+    </div>
+
+    <div class="grid g4 mt">
+      <div class="card"><div class="card-h"><h2 data-i="k1">Open tickets</h2><span class="ic">↗</span></div><div class="big">12 <small data-i="k1u">active</small></div><div class="delta"><span class="tag crit">5 critical</span><span>3 from sensors</span></div><div class="bar mt"><i style="width:42%;background:var(--crit)"></i><i style="width:25%;background:var(--warn)"></i><i style="width:33%;background:#BFC5B8"></i></div><div class="row between small muted mt"><span>Electrical 4</span><span>HVAC 5</span><span>Plumbing 2</span><span>General 1</span></div></div>
+      <div class="card"><div class="card-h"><h2 data-i="k2">Triage by AI</h2><span class="ic">↗</span></div><div class="big">7.1 <small>s</small></div><div class="delta"><span class="tag ok">−1.4s</span><span>vs last week</span></div><svg class="spark mt" data-seed="3" data-color="#2D6B67" viewBox="0 0 240 50" style="width:100%;height:50px"></svg><div class="small muted">6 languages · 97% avg confidence</div></div>
+      <div class="card"><div class="card-h"><h2 data-i="k3">Storehouse</h2><span class="ic">↗</span></div><div class="big">3 <small data-i="k3u">picks waiting</small></div><div class="delta"><span class="tag warn">4 purchase requests</span></div><div class="grid mt" style="gap:6px;font-size:12px"><div class="row between"><span>Reserved units</span><b>9</b></div><div class="row between"><span>Low stock items</span><b style="color:var(--warn)">5</b></div><div class="row between"><span>Holds expiring today</span><b>1</b></div></div></div>
+      <div class="card"><div class="card-h"><h2 data-i="k4">Night waste</h2><span class="ic">↗</span></div><div class="big">4,850 <small>SAR / month</small></div><div class="delta"><span class="tag warn">2 findings</span><span>01:00–04:00</span></div><div class="grid mt" style="gap:6px;font-size:12px"><div class="row between"><span>Hidden leak · Block A</span><b>2,750</b></div><div class="row between"><span>Level 5 left running</span><b>2,100</b></div><div class="small muted">Priced at 0.35 SAR/kWh · 9.00 SAR/m³</div></div></div>
+    </div>
+
+    <div class="grid g-7-5 mt">
+      <div class="card">
+        <div class="card-h"><h2 data-i="pa">Pending approvals</h2><span class="small muted">3 waiting · 1 for you</span></div>
+        <div class="approval">
+          <div class="row between wrap"><div class="row"><span class="tag warn">● Awaiting your approval</span><span class="code muted">ALR-2026-001</span></div><span class="tag ai">✦ Diagnosis agent</span></div>
+          <h3 style="margin-top:10px;font-size:15px">Dispatch a plumber to Block A for a hidden night leak</h3>
+          <div class="kv"><div><span>Impact</span><b>10.2 m³ / day</b></div><div><span>Cost</span><b>2,750 SAR / mo</b></div><div><span>Confidence</span><b>3 of 3 nights</b></div><div><span>Technician</span><b>Nasir Hussain</b></div></div>
+          <div class="row wrap" style="gap:6px"><span class="tag">Pipe clamp 50mm · out of stock</span><span class="tag ok">PTFE tape · in stock</span><span class="tag">Medium · 8h SLA</span></div>
+          <div class="row between mt"><span class="small muted">The model explains; prices, parts and the deadline come from rules.</span><div class="row"><button class="btn ghost sm" data-alert="ALR-2026-001">Review</button><button class="btn sm">Approve and dispatch</button></div></div>
+        </div>
+        <div class="list mt" id="approvalList"></div>
+        <div class="small muted mt">Autonomy is Assisted. Autopilot dispatches high and critical machine alerts with strong evidence; waste always waits for a person.</div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2 data-i="ai2">Active incidents</h2><span class="small muted">7 open</span></div>
+        <div class="list" id="incidentList"></div>
+      </div>
+    </div>
+
+    <div class="grid g3 mt" id="siteCards"></div>
+  </section>
+
+  <!-- ================= REPORT ================= -->
+  <section class="view" id="v-report">
+    <div class="pagehead"><div><h1 data-i="rp.t">Report a fault</h1><p class="sub" data-i="rp.s">What the worker sees on a phone, and what the AI does with it in the next nine seconds.</p></div>
+      <div class="chips" id="demoCases"></div></div>
+    <div class="row" style="align-items:flex-start;gap:28px;flex-wrap:wrap">
+      <div class="phone"><div class="screen">
+        <div class="row between"><div class="brand" style="font-size:13px"><span class="mark" style="width:24px;height:24px;border-radius:7px"></span>Field-Ops</div><span class="chip">اردو ▾</span></div>
+        <h2 style="margin-top:14px">Report a fault</h2><p class="small muted">Photo and a voice note in your language. About 10 seconds.</p>
+        <div class="photo mt" id="phonePhoto"></div>
+        <div class="rec"><span class="round" style="background:var(--crit);border:0;color:#fff;width:30px;height:30px">●</span><div class="wave" id="wave"></div><span class="code">0:07</span></div>
+        <div class="small muted mt">Or type a note</div>
+        <div class="field" style="background:#fff;direction:rtl;font-size:13px;margin-top:4px">ڈسٹری بیوشن بورڈ DB-04 میں 32 ایمپیئر کا بریکر جل گیا ہے، دھواں نکل رہا ہے اور جلنے کی بو آ رہی ہے۔ فوراً کسی کو بھیجیں۔</div>
+        <div class="grid g2 mt" style="gap:8px"><div class="field"><span>Site</span>Dammam Admin Tower B</div><div class="field"><span>Your name</span>Muhammad Asif</div></div>
+        <button class="btn mt" style="width:100%;justify-content:center;padding:13px" id="submitBtn">Send report</button>
+      </div></div>
+      <div style="flex:1;min-width:300px">
+        <div class="card"><div class="card-h"><h2 data-i="pipe">AI triage, live</h2><span class="tag ai" id="pipeT">Ready</span></div>
+          <div class="flow" id="flow"></div></div>
+        <div class="card mt" id="resultCard" style="display:none">
+          <div class="row between"><div class="row"><span class="tag solid-crit">Critical</span><span class="tag">⚡ Electrical</span><span class="code muted">TKT-2026-005</span></div><span class="tag crit">⏱ 30 min</span></div>
+          <h2 style="margin-top:10px">Burnt 32A breaker with smoke in DB-04</h2>
+          <div class="grid g3 mt" style="gap:8px"><div class="field"><span>Confidence</span><b>97%</b></div><div class="field"><span>Triage time</span><b>9.1 s</b></div><div class="field"><span>Technician</span><b>Faisal Al-Harbi</b></div></div>
+          <div class="row mt wrap" style="gap:6px"><span class="tag ok">32A breaker · reserved · WH1-Aisle3-ShelfB</span><span class="tag crit">Busbar connector · to order</span><span class="tag crit">Cable lug ×2 · to order</span></div>
+          <button class="btn ghost sm mt" data-ticket="TKT-2026-005">Open the ticket</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TICKETS ================= -->
+  <section class="view" id="v-tickets">
+    <div class="pagehead"><div><h1 data-i="tk.t">Tickets</h1><p class="sub" data-i="tk.s">Reports from people and work orders raised by sensors, in one list, most urgent first.</p></div><span class="tag ok live"><span class="dot"></span>Live · updates instantly</span></div>
+    <div class="grid g4" style="grid-template-columns:repeat(6,1fr)" id="tkKpis"></div>
+    <div class="card mt">
+      <div class="row between wrap" style="gap:10px">
+        <div class="row wrap"><div class="seg" id="fPrio"><button class="on">All</button><button>Critical</button><button>High</button><button>Medium</button><button>Low</button></div><div class="seg"><button class="on">All trades</button><button>Electrical</button><button>HVAC</button><button>Plumbing</button><button>General</button></div><div class="seg"><button class="on">All sources</button><button>People</button><button>Sensors</button></div></div>
+        <label class="row small"><input type="checkbox" checked> Active only</label>
+      </div>
+      <div class="list mt" id="ticketList"></div>
+    </div>
+  </section>
+
+  <!-- ================= APPROVALS ================= -->
+  <section class="view" id="v-approvals">
+    <div class="pagehead"><div><h1 data-i="ap.t">Approvals</h1><p class="sub">Work orders and purchase requests the AI prepared. Nothing here moves until a person decides.</p></div><div class="seg"><button class="on">Work orders 2</button><button>Purchase requests 4</button><button>Low confidence 1</button></div></div>
+    <div class="grid g2" id="approvalCards"></div>
+  </section>
+
+  <!-- ================= STOREHOUSE ================= -->
+  <section class="view" id="v-store">
+    <div class="pagehead"><div><h1 data-i="st.t">Storehouse</h1><p class="sub">What to prepare, shelf by shelf. Free stock is what is on the shelf minus what is promised to a job.</p></div><div class="seg"><button class="on">Pick list 3</button><button>Stock levels</button><button>Purchase requests 4</button></div></div>
+    <div class="grid g3" id="pickList"></div>
+    <div class="card mt"><div class="card-h"><h2>Stock levels</h2><div class="row"><input class="field" style="padding:7px 12px;background:#fff" placeholder="Search SKU, name or keyword"><span class="tag">36 parts</span><span class="tag warn">5 low</span></div></div>
+      <table><thead><tr><th>SKU</th><th>Part</th><th>Category</th><th>On shelf</th><th>Reserved</th><th>Free</th><th>Location</th><th>Active holds</th></tr></thead><tbody id="stockRows"></tbody></table></div>
+  </section>
+
+  <!-- ================= DISPATCH ================= -->
+  <section class="view" id="v-dispatch">
+    <div class="pagehead"><div><h1 data-i="dp.t">Technicians</h1><p class="sub">Who is out, on what, and how long they have. The system picks by trade, site, then fewest open jobs.</p></div><span class="tag sim">Messages are logged, not sent</span></div>
+    <div class="grid g4" id="techCards"></div>
+    <div class="grid g2 mt">
+      <div class="card"><div class="card-h"><h2>Dispatch log</h2><span class="small muted">Today</span></div><div class="list" id="dispatchLog"></div></div>
+      <div class="card"><div class="card-h"><h2>SLA by priority</h2><span class="tag">Fixed rules</span></div>
+        <table><thead><tr><th>Priority</th><th>Respond within</th><th>Open</th><th>On time</th></tr></thead><tbody>
+        <tr><td><span class="tag solid-crit">Critical</span></td><td>30 min</td><td>5</td><td>96%</td></tr>
+        <tr><td><span class="tag crit">High</span></td><td>2 h</td><td>3</td><td>100%</td></tr>
+        <tr><td><span class="tag warn">Medium</span></td><td>8 h</td><td>3</td><td>100%</td></tr>
+        <tr><td><span class="tag">Low</span></td><td>48 h</td><td>1</td><td>100%</td></tr></tbody></table>
+        <div class="small muted mt">The clock stops when the ticket goes In progress. The AI proposes the priority; it never sets the deadline.</div>
+        <div class="hr"></div>
+        <h3>Escalation</h3><div class="small muted" style="margin-top:4px">At 50% of the window the supervisor is told; at 100% the duty manager.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ASSET PULSE ================= -->
+  <section class="view" id="v-assets">
+    <div class="pagehead"><div><h1 data-i="as.t">Asset Pulse</h1><p class="sub">Live readings from the sensors on chillers, air handling units, pumps and meters.</p></div><div class="row"><span class="tag sim">Simulated data</span><span class="tag ok live"><span class="dot"></span>Live · every 5 s</span></div></div>
+    <div class="grid g4" style="grid-template-columns:repeat(5,1fr)">
+      <div class="card"><div class="small muted">Assets monitored</div><div class="big" style="font-size:28px;margin-top:6px">20</div><div class="small muted">on 5 sites</div></div>
+      <div class="card"><div class="small muted">Sensors reporting</div><div class="big" style="font-size:28px;margin-top:6px">93 / 93</div><div class="small muted">all sending</div></div>
+      <div class="card"><div class="small muted">Newest reading</div><div class="big" style="font-size:28px;margin-top:6px">3s ago</div><div class="small muted">ingest healthy</div></div>
+      <div class="card"><div class="small muted">Active alerts</div><div class="big" style="font-size:28px;margin-top:6px;color:var(--crit)">5</div><div class="small muted">2 critical · 2 medium · 1 low</div></div>
+      <div class="card"><div class="small muted">Fleet health</div><div class="bar" style="margin:14px 0 8px;height:8px"><i style="width:10%;background:var(--crit)"></i><i style="width:5%;background:var(--warn)"></i><i style="width:85%;background:var(--ok)"></i></div><div class="small muted">2 critical · 1 watch · 17 normal</div></div>
+    </div>
+    <div class="waste mt"><b style="color:#8A5E1A">☾ Waste found at night</b><span>💧 <b>10.2 m³</b> of water lost a day</span><span>⚡ <b>200 kWh</b> a night above usual</span><span><b>about 4,850 SAR a month</b></span><span class="small muted" style="margin-inline-start:auto">01:00–04:00 · before VAT</span></div>
+    <div class="row mt wrap"><select class="pill"><option>All sites</option></select><select class="pill"><option>All types</option></select><div class="seg"><button class="on">All 20</button><button>Critical 2</button><button>Watch 1</button><button>Normal 17</button></div></div>
+    <div class="grid g4 mt" id="assetGrid"></div>
+  </section>
+
+  <!-- ================= ASSET DETAIL ================= -->
+  <section class="view" id="v-asset">
+    <button class="small muted" data-v="assets">← All assets</button>
+    <div class="pagehead"><div><h1>Chiller 1 <span class="code tag">KDC-CH-01</span></h1><p class="sub">Chiller · Khobar Data Center · Roof plant room · cools Server Room 3F</p></div><span class="tag sim">Simulated data</span></div>
+    <div class="grid" style="grid-template-columns:4fr 8fr">
+      <div class="card"><div class="row" style="gap:18px"><svg viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="60" r="50" fill="none" stroke="#E3E5DC" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="var(--crit)" stroke-width="10" stroke-dasharray="97 314" stroke-linecap="round" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" font-size="30" font-weight="500">31</text></svg><div><div class="small muted">Health</div><span class="tag solid-crit">Critical</span><div class="small muted mt">Data coverage 100%</div></div></div>
+        <div class="small muted mt">Health, last 24 h</div><svg class="spark" data-seed="9" data-down="1" data-color="#B9442F" viewBox="0 0 240 50" style="width:100%;height:50px"></svg></div>
+      <div class="card"><div class="card-h"><h2>What drives the score</h2><span class="tag ai">✦ explained by the AI model</span></div><div class="drv" id="drivers"></div></div>
+    </div>
+    <div class="card mt"><div class="card-h"><div><h2>Vibration</h2><div class="big" style="font-size:26px;margin-top:4px">7.88 <small>mm/s</small></div></div><div class="row"><div class="seg"><button>1 h</button><button class="on">6 h</button><button>1 d</button><button>1 w</button></div><button class="btn ghost sm" id="limitsBtn">Edit limits</button></div></div>
+      <svg id="vibChart" viewBox="0 0 900 220" style="width:100%;height:220px"></svg>
+      <div class="row small muted wrap" style="gap:16px"><span>— Reading</span><span style="color:var(--warn)">- - Warning above 4.50</span><span style="color:var(--crit)">··· Critical above 7.10</span><span>▮ Usual range for the hour</span><span style="color:var(--ai)">- - Forecast (a projection of the trend, not a failure date)</span></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card"><div class="card-h"><h2>Sensors on this machine</h2><span class="tag">6</span></div><table><tbody id="sensorRows"></tbody></table></div>
+      <div class="card" id="limitsCard"><div class="card-h"><h2>Limits · Vibration</h2><span class="tag">mm/s</span></div>
+        <div class="grid g2" style="gap:10px"><label class="field"><span>Warning below</span><input style="border:0;background:none;width:100%" placeholder="No limit"></label><label class="field"><span>Warning above</span><input style="border:0;background:none;width:100%" value="4.5"></label><label class="field"><span>Critical below</span><input style="border:0;background:none;width:100%" placeholder="No limit"></label><label class="field"><span>Critical above</span><input style="border:0;background:none;width:100%" value="7.1"></label></div>
+        <p class="small muted mt">This sensor can read 0.00–50.00 mm/s. These are demonstration limits, not the manufacturer's. New values count from the next check, within seconds.</p>
+        <div class="row mt"><button class="btn sm">Save limits</button><button class="btn ghost sm">Cancel</button><button class="btn ghost sm" style="margin-inline-start:auto">Back to the defaults</button></div></div>
+    </div>
+  </section>
+
+  <!-- ================= ALERTS ================= -->
+  <section class="view" id="v-alerts">
+    <div class="pagehead"><div><h1 data-i="al.t">Alerts</h1><p class="sub">What the detector found. It checks every monitored asset every 10 seconds.</p></div><div class="row"><button class="pill">🔔 Turn on desktop notifications</button><button class="pill" id="demoToast">Preview a new alert</button></div></div>
+    <div class="card" style="padding:12px 16px"><div class="row between wrap"><div class="row"><b>Work orders</b><div class="seg" id="autonomy"><button>Advisory</button><button class="on">Assisted</button><button>Autopilot</button></div></div><span class="small muted" id="autonomyTxt">Prepares the work order; a person presses Approve and dispatch.</span></div></div>
+    <div class="row mt wrap"><div class="seg"><button class="on">Active 5</button><button>Closed 12</button></div><div class="seg"><button class="on">All</button><button>Machine</button><button>Waste</button><button>Sensor</button></div></div>
+    <div class="grid g3 mt" id="alertGrid"></div>
+  </section>
+
+  <!-- ================= LABS ================= -->
+  <section class="view" id="v-labs">
+    <div class="pagehead"><div><h1 data-i="lb.t">Labs</h1><p class="sub">No real machine is connected yet, so the Demo lab plays the building. The detector is never told: it has to find the fault in the readings.</p></div><div class="seg" id="labSeg"><button class="on" data-lab="sensor">Sensor lab</button><button data-lab="demo">Demo lab</button></div></div>
+    <div id="lab-sensor">
+      <div class="grid" style="grid-template-columns:8fr 4fr">
+        <div class="card" style="padding:0;overflow:hidden"><div class="row between" style="padding:14px 16px"><div class="row"><b>Chiller 1</b><span class="code muted">KDC-CH-01</span><span class="tag solid-crit">Critical</span><span class="tag">ALR-2026-003</span></div><select class="pill"><option>KDC-CH-01 · Chiller 1</option><option>KDC-CRAC-01 · Server-room cooling unit</option></select></div>
+          <div style="position:relative;height:460px;background:linear-gradient(#EEF0E9,#DCE0D5)"><svg id="chillerScene" viewBox="0 0 900 460" style="width:100%;height:100%"></svg><div id="chillerPins"></div><span class="small muted" style="position:absolute;bottom:10px;inset-inline-start:16px">Drag to turn, scroll to zoom, click a sensor to look at it closely.</span></div></div>
+        <div class="card"><h2>Wireless vibration sensor</h2><div class="row mt"><div class="big" style="font-size:30px">7.82 <small>mm/s</small></div><span class="tag ok live"><span class="dot"></span>Live</span></div>
+          <table class="mt small"><tbody><tr><td class="muted">Measures</td><td>Vibration</td></tr><tr><td class="muted">Mounted</td><td>On the motor casing, held by its magnet</td></tr><tr><td class="muted">Sends</td><td>every 5 s</td></tr><tr><td class="muted">Warning</td><td>above 4.50 mm/s</td></tr><tr><td class="muted">Critical</td><td>above 7.10 mm/s</td></tr></tbody></table>
+          <div class="list mt" id="labSensors"></div></div>
+      </div>
+      <div class="card mt"><div class="card-h"><h2>The path of a reading</h2><span class="small muted">Following: Vibration</span></div><div class="steps" style="grid-template-columns:repeat(7,1fr)" id="readPath"></div></div>
+    </div>
+    <div id="lab-demo" style="display:none">
+      <div class="grid g2">
+        <div class="card"><h2>Start a fault</h2><div class="small muted mt">Ready-made stories</div><div class="chips mt" id="stories"></div>
+          <div class="grid g2 mt" style="gap:10px"><div class="field"><span>Asset</span>KDC-CH-01 · Chiller 1</div><div class="field"><span>Fault</span>Bearing wear</div></div>
+          <div class="small muted mt">Grows over</div><div class="seg" style="width:max-content;margin-top:6px"><button class="on">1 min</button><button>10 min</button><button>1 hour</button></div>
+          <p class="small muted mt">Alert in about 2 to 3 minutes. Its alert is Critical: the alarm sounds until the alert card is clicked.</p>
+          <button class="btn mt">▶ Start the fault</button></div>
+        <div class="card"><div class="card-h"><h2>Faults running</h2><button class="btn ghost sm">Make everything healthy</button></div><div class="grid" style="gap:10px" id="running"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section class="view" id="v-settings">
+    <div class="pagehead"><div><h1 data-i="se.t">Settings</h1><p class="sub">Every business number is a setting. Each one says where it acts.</p></div></div>
+    <div class="grid g3">
+      <div class="card"><h2>AI model</h2><div class="row mt"><span class="tag warn">● Rules only</span><span class="small muted">No key yet. Every feature works with the rule engine.</span></div>
+        <div class="grid mt" style="gap:8px"><div class="field row between"><span style="display:inline">Triage (photo + text)</span><span class="tag">Rules</span></div><div class="field row between"><span style="display:inline">Voice to text</span><span class="tag">Typed note only</span></div><div class="field row between"><span style="display:inline">Diagnosis wording</span><span class="tag">Templates</span></div><div class="field row between"><span style="display:inline">Operations briefing</span><span class="tag">Templates</span></div></div>
+        <p class="small muted mt">When a key is added, the same screens switch to the live model. The screen always says "AI model", never a provider.</p></div>
+      <div class="card"><h2>Work order autonomy</h2><div class="seg mt"><button>Advisory</button><button class="on">Assisted</button><button>Autopilot</button></div>
+        <div class="grid mt" style="gap:8px;font-size:12.5px"><div class="row between"><span>Autopilot evidence score</span><b>≥ 0.60</b></div><div class="row between"><span>Low-confidence triage flag</span><b>&lt; 0.60</b></div><div class="row between"><span>Parts hold expires after</span><b>24 h</b></div><div class="row between"><span>Low stock at</span><b>≤ 3 free</b></div></div></div>
+      <div class="card"><h2>Tariffs</h2><div class="grid mt" style="gap:8px;font-size:12.5px"><div class="row between"><span>Electricity</span><b>0.35 SAR / kWh</b></div><div class="row between"><span>Water + wastewater</span><b>9.00 SAR / m³</b></div><div class="row between"><span>Night window</span><b>01:00–04:00</b></div><div class="row between"><span>Waste needs</span><b>2 of 3 nights</b></div></div><p class="small muted mt">Money is worked out when a screen opens, never stored, never written by the AI model.</p></div>
+    </div>
+  </section>
+
+  <footer class="foot"><span>Smart Field-Ops AI · Saeed Raddad Group</span><span>Powered by AutoaiMagix</span></footer>
+</div>
+
+<!-- ================= PUBLIC REPORT PAGE (no login, opened from a QR code on site) ================= -->
+<div id="publicPage" style="display:none">
+  <div style="max-width:640px;margin:0 auto">
+    <div class="row between wrap" style="margin-bottom:14px"><div class="brand"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 10 8l4 6 2-3 4 7"/></svg></span><span>Field-Ops</span></div><div class="row"><select class="pill"><option>English</option><option>العربية</option><option>اردو</option><option>हिन्दी</option><option>Tagalog</option><option>বাংলা</option></select><button class="pill" id="pubBack">Back to the reference</button></div></div>
+    <div id="pubForm">
+      <div class="card" style="border-top:8px solid var(--ink);padding:24px">
+        <h1 style="font-size:28px">Report a problem</h1>
+        <p class="sub" style="margin-top:6px">Something broken, leaking or unsafe? Tell us here. Take a photo and say what you see, in your own language. No account needed.</p>
+        <div class="row mt wrap" style="gap:6px"><span class="tag">📍 Dammam Admin Tower B · Floor 4</span><span class="small muted">Filled in from the QR code on the wall</span></div>
+      </div>
+      <div class="card mt" style="padding:22px"><h3>Photo of the problem</h3><p class="small muted">One clear photo helps the technician bring the right part.</p>
+        <div class="row mt wrap" style="gap:10px"><div class="photo" id="pubPhoto" style="width:180px;height:120px"></div><div class="grid" style="gap:8px"><button class="btn ghost sm">📷 Take a photo</button><button class="btn ghost sm">Choose from the phone</button></div></div></div>
+      <div class="card mt" style="padding:22px"><h3>What is wrong?</h3><p class="small muted">Speak or type. Any language is fine.</p>
+        <div class="rec"><span class="round" style="background:var(--crit);border:0;color:#fff;width:30px;height:30px">●</span><div class="wave" id="pubWave"></div><span class="small muted">Hold to record</span></div>
+        <textarea class="field mt" rows="3" style="width:100%;background:#fff;resize:vertical" placeholder="Or type here, for example: water is coming from the ceiling near the lift"></textarea>
+        <div class="small muted mt">Is anyone in danger right now?</div><div class="chips mt"><button class="chip">Yes, call security</button><button class="chip on">No</button></div></div>
+      <div class="card mt" style="padding:22px"><h3>Where exactly?</h3>
+        <div class="grid g2 mt" style="gap:10px"><label class="field"><span>Site</span><select style="border:0;background:none;width:100%"><option>Dammam Admin Tower B</option><option>Khobar Data Center</option><option>Riyadh HQ · King Fahd Road</option><option>Dammam Residential Compound C</option></select></label><label class="field"><span>Room or area (optional)</span><input style="border:0;background:none;width:100%" placeholder="e.g. Floor 4, near the lift"></label></div></div>
+      <div class="card mt" style="padding:22px"><h3>How can we reach you? <span class="small muted" style="font-weight:400">Optional</span></h3>
+        <div class="grid g2 mt" style="gap:10px"><label class="field"><span>Your name</span><input style="border:0;background:none;width:100%"></label><label class="field"><span>Mobile, for updates by SMS or WhatsApp</span><input style="border:0;background:none;width:100%" placeholder="05x xxx xxxx"></label></div>
+        <label class="row small mt"><input type="checkbox"> Send me updates about this report</label></div>
+      <div class="row between mt wrap"><span class="small muted">Your photo and note go only to the maintenance team.</span><button class="btn" id="pubSend" style="padding:12px 22px">Send report</button></div>
+    </div>
+    <div id="pubDone" style="display:none">
+      <div class="card" style="padding:26px;text-align:center"><div style="width:56px;height:56px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:0 auto;font-size:26px">✓</div>
+        <h1 style="font-size:26px;justify-content:center;margin-top:12px">Report received</h1><p class="sub" style="margin:6px auto 0">Thank you. A technician has been assigned. Keep this number to follow your report.</p>
+        <div class="code" style="font-size:22px;margin-top:14px">TKT-2026-011</div>
+        <div class="row mt" style="justify-content:center"><button class="btn ghost sm">Copy the tracking link</button><button class="btn ghost sm" id="pubAgain">Report another problem</button></div></div>
+      <div class="card mt" style="padding:22px"><div class="row between"><h3>Your report</h3><span class="tag crit">High · respond within 2 h</span></div>
+        <p class="small mt" style="color:var(--ink-2)">We understood: water dripping from the ceiling near the lift on Floor 4. Sent to the plumbing team.</p>
+        <div class="steps mt" style="grid-template-columns:repeat(4,1fr)"><div class="step done"><b>✓ Received</b>09:42</div><div class="step done"><b>✓ Assigned</b>Nasir Hussain</div><div class="step now"><b>On the way</b>—</div><div class="step"><b>Fixed</b>—</div></div></div>
+    </div>
+    <div class="foot" style="justify-content:center">Saeed Raddad Group · Powered by AutoaiMagix</div>
+  </div>
+</div>
+
+<!-- drawers -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="ticketDrawer" aria-label="Ticket"></aside>
+<aside class="drawer" id="alertDrawer" aria-label="Alert"></aside>
+<aside class="copilot" id="copilot" aria-label="Ask Field-Ops">
+  <div class="row between" style="padding:16px 18px;border-bottom:1px solid var(--line)"><div class="row"><span class="mark" style="width:26px;height:26px">✦</span><b>Ask Field-Ops</b><span class="tag ai">AI model</span></div><button class="round" id="copClose">✕</button></div>
+  <div style="flex:1;overflow:auto;padding:16px;display:grid;gap:10px;align-content:start">
+    <div class="msg me">What is at risk of missing its SLA in the next hour, and why?</div>
+    <div class="toolrun">✦ ran: list_tickets(sla_risk) · check_stock · technician_eta</div>
+    <div class="msg bot"><b>One ticket is at risk.</b> TKT-2026-007, the burst pipe at Riyadh HQ, has 9 minutes left and Abdullah Al-Qahtani is 14 minutes away. The repair clamp is partial (1 of 2).<br><br>Suggested: reassign to Omar Saleh (on site, 2 open jobs) and order 1 clamp.</div>
+    <div class="row wrap" style="gap:6px"><button class="chip">Reassign to Omar Saleh</button><button class="chip">Draft the clamp order</button></div>
+    <div class="msg me">Why did Chiller 1 get worse overnight?</div>
+    <div class="toolrun">✦ ran: asset_health(KDC-CH-01) · alert_evidence(ALR-2026-003)</div>
+    <div class="msg bot">Vibration rose from 2.3 to 7.9 mm/s after 05:40 while load stayed flat, which matches the bearing-wear pattern (score 0.8). It is the closest known pattern, not a confirmed cause.</div>
+  </div>
+  <div style="padding:14px;border-top:1px solid var(--line)"><div class="rec" style="margin:0"><input style="border:0;flex:1;background:none;outline:0" placeholder="Ask about tickets, stock, machines…"><span>🎙</span><button class="btn sm">Ask</button></div></div>
+</aside>
+<div class="toast" id="toast" role="alert"><div class="row between"><div class="row"><span style="color:var(--crit)">🔔</span><b>New alert</b><span class="tag solid-crit">Critical</span><span class="code muted">ALR-2026-004</span></div><button id="toastX">✕</button></div><h3 style="margin-top:8px;font-size:15px">Drain pan level above its critical limit</h3><div class="small muted">Server-room cooling unit 1 · KDC-CRAC-01 · Khobar Data Center</div><div class="row mt"><button class="btn sm" data-alert="ALR-2026-004">Open the alert</button><button class="btn ghost sm" id="toastMute">🔇 Stop the sound</button></div></div>
+
+<script>
+/* ---------- iso engine ---------- */
+const S=14, C=Math.cos(Math.PI/6), Sn=.5;
+function P(ox,oy,x,y,z,s=S){return [ox+(x-y)*C*s, oy+(x+y)*Sn*s - z*s]}
+function poly(pts,fill,stroke='rgba(29,35,31,.18)'){return `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width=".7" stroke-linejoin="round"/>`}
+function box(o,x,y,z,w,d,h,c={},s=S){
+  const t=c.top||'#F5F4EF', r=c.right||'#DADBD2', l=c.left||'#C6C9BE', p=(a,b,cc)=>P(o[0],o[1],a,b,cc,s);
+  let g=poly([p(x,y+d,z),p(x+w,y+d,z),p(x+w,y+d,z+h),p(x,y+d,z+h)],l)+poly([p(x+w,y,z),p(x+w,y+d,z),p(x+w,y+d,z+h),p(x+w,y,z+h)],r)+poly([p(x,y,z+h),p(x+w,y,z+h),p(x+w,y+d,z+h),p(x,y+d,z+h)],t);
+  if(c.floors){for(let k=c.floors;k<h;k+=c.floors){g+=`<polyline points="${[p(x,y+d,z+k),p(x+w,y+d,z+k),p(x+w,y,z+k)].map(q=>q.join(',')).join(' ')}" fill="none" stroke="rgba(29,35,31,.14)" stroke-width=".8"/>`}}
+  if(c.win){for(let k=1;k<h-.5;k+=c.win){for(let j=.6;j<w-.4;j+=1.2){const a=p(x+j,y+d,z+k),b=p(x+j+.7,y+d,z+k+.6);g+=`<rect x="${a[0]}" y="${b[1]}" width="${(b[0]-a[0])}" height="${a[1]-b[1]}" fill="rgba(70,90,100,.25)"/>`}}}
+  return g}
+function cyl(o,x,y,z,r,h,col='#E9EAE3',s=S){const [cx,cy]=P(o[0],o[1],x,y,z,s),rx=r*s*1.2,ry=r*s*.6,hh=h*s;
+  return `<path d="M${cx-rx} ${cy} v${-hh} a${rx} ${ry} 0 0 0 ${2*rx} 0 v${hh} a${rx} ${ry} 0 0 1 ${-2*rx} 0z" fill="#CFD2C8" stroke="rgba(29,35,31,.18)"/><ellipse cx="${cx}" cy="${cy-hh}" rx="${rx}" ry="${ry}" fill="${col}" stroke="rgba(29,35,31,.18)"/>`}
+function tree(o,x,y,s=S){const [cx,cy]=P(o[0],o[1],x,y,0,s);return `<ellipse cx="${cx}" cy="${cy}" rx="${.5*s}" ry="${.25*s}" fill="rgba(29,35,31,.15)"/><circle cx="${cx}" cy="${cy-s*.9}" r="${s*.55}" fill="#7F9670"/><circle cx="${cx-3}" cy="${cy-s*1.05}" r="${s*.25}" fill="#95AA85"/>`}
+
+function heroScene(){
+  const o=[700,150], g=[];
+  g.push(box(o,0,0,-1.6,34,24,1.6,{top:'#B8C3A9',right:'#8C7B62',left:'#7A6A53'}));
+  g.push(box(o,1,1,0,32,22,.05,{top:'#A9B798'}));
+  // roads
+  g.push(box(o,1,11,0,32,1.6,.08,{top:'#D8D9D1'}));
+  g.push(box(o,15,1,0,1.6,22,.09,{top:'#D8D9D1'}));
+  // Riyadh tower
+  g.push(box(o,3,3,0,7,6,10,{floors:1.25,win:1.25,right:'#E2E3DB',left:'#CDD0C6'}));
+  g.push(box(o,4,4,10,5,4,1.2,{}));
+  // data center + chillers
+  g.push(box(o,18,2,0,12,7,4.5,{floors:0}));
+  [[19,3],[21.6,3],[24.2,3],[26.8,3]].forEach(([a,b],i)=>g.push(box(o,a,b,4.5,2,4,1.6,{top:i===0?'#F0C9BE':'#F2F2EC',right:i===0?'#D99C8C':'#D9DAD1'})));
+  // pump room + tanks
+  g.push(box(o,3,14,0,8,6,3.5,{}));
+  g.push(cyl(o,13,16,0,1.4,4));g.push(cyl(o,13,19.5,0,1.4,4));
+  // residential compound
+  [[18,14],[22,14],[26,14],[18,18],[22,18],[26,18]].forEach(([a,b])=>g.push(box(o,a,b,0,3,3,2.6,{top:'#F3EFE6',right:'#E3DCCD',left:'#D2CAB9'})));
+  // AHU block
+  g.push(box(o,31,14,0,1.6,7,2.2,{}));
+  [[1.5,10],[12.5,2],[13,10],[31,2],[32,9],[2,21.5],[9,21.8],[16.8,21.6],[30,22]].forEach(([a,b])=>g.push(tree(o,a,b)));
+  document.getElementById('heroScene').innerHTML=g.join('');
+  const pins=[{x:19,y:3,z:6.2,cls:'crit',t:'Chiller 1 · vibration critical'},{x:29,y:7,z:4.6,cls:'crit',t:'CRAC-01 · drain blocked'},{x:6,y:6,z:11.4,cls:'warn',t:'Level 5 · running at night'},{x:24,y:20,z:2.6,cls:'warn',t:'Block A · hidden leak'},{x:7,y:17,z:3.6,cls:'ai',t:'AI finding · pump seal 0.4 confidence'}];
+  const host=document.getElementById('heroPins'),svg=document.getElementById('heroScene');
+  const place=()=>{const b=svg.getBoundingClientRect(),sc=Math.min(b.width/1200,b.height/640),dx=(b.width-1200*sc)/2,dy=(b.height-640*sc)/2;
+    host.innerHTML=pins.map(p=>{const [px,py]=P(o[0],o[1],p.x,p.y,p.z);const col=p.cls==='crit'?'var(--crit)':p.cls==='warn'?'var(--warn)':'var(--ai)';return `<div class="pin" style="left:${dx+px*sc}px;top:${dy+py*sc}px"><div class="lbl ${p.cls}">${p.t}</div><div class="stem"></div><div class="head" style="background:${col}"></div></div>`}).join('')};
+  place();addEventListener('resize',place);
+}
+function miniSite(kind){const o=[200,40],g=[box(o,0,0,-.8,14,11,.8,{top:'#B8C3A9',right:'#8C7B62',left:'#7A6A53'},10)];
+  if(kind==='tower'){g.push(box(o,4,3,0,5,5,11,{floors:1.2,win:1.2},10))}
+  if(kind==='dc'){g.push(box(o,2,2,0,10,6,3.5,{},10));[[3,3],[5.5,3],[8,3]].forEach(([a,b])=>g.push(box(o,a,b,3.5,2,3,1.3,{},10)))}
+  if(kind==='res'){[[1,1],[5,1],[9,1],[1,6],[5,6],[9,6]].forEach(([a,b])=>g.push(box(o,a,b,0,3,3,2.4,{top:'#F3EFE6',right:'#E3DCCD',left:'#D2CAB9'},10)))}
+  if(kind==='hq'){g.push(box(o,2,2,0,8,7,6,{floors:1.5,win:1.5},10));g.push(cyl(o,12,8,0,1,3,'#E9EAE3',10))}
+  if(kind==='tw'){g.push(box(o,3,2,0,6,6,8,{floors:1.6,win:1.6},10));g.push(box(o,1,8,0,4,2,2,{},10))}
+  return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet">${g.join('')}</svg>`}
+
+/* ---------- sparkline ---------- */
+function rnd(seed){let s=seed;return()=>((s=(s*9301+49297)%233280)/233280)}
+function spark(el){const r=rnd(+el.dataset.seed||1),n=40,pts=[];let v=.5;for(let i=0;i<n;i++){v+=(r()-.5)*.25;v=Math.max(.1,Math.min(.9,v));if(el.dataset.down)v=.2+.7*(1-i/n)*(i<n*.6?1:.55)+r()*.04;pts.push([i*(240/(n-1)),50-v*44])}
+  const c=el.dataset.color||'#1D231F',d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+  el.innerHTML=`<path d="${d} L240 50 L0 50z" fill="${c}" opacity=".08"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.6"/><circle cx="${pts[n-1][0]}" cy="${pts[n-1][1]}" r="3" fill="${c}"/>`}
+
+/* ---------- data ---------- */
+const TK=[
+ {id:'TKT-2026-004',p:'crit',trade:'HVAC',st:'Open',src:'sensor',t:'Bearing wear suspected: Chiller 1 (KDC-CH-01)',site:'Khobar Data Center',tech:'Imran Qureshi',time:'21m left',stock:[2,0]},
+ {id:'TKT-2026-005',p:'crit',trade:'Electrical',st:'Open',src:'photo',img:'breaker',t:'Burnt 32A breaker with smoke and sparks in DB-04',site:'Dammam Admin Tower B',tech:'Faisal Al-Harbi',time:'22m left',stock:[1,3],lang:'Urdu'},
+ {id:'TKT-2026-006',p:'crit',trade:'HVAC',st:'Parts ready',src:'photo',img:'ac',t:'Split AC not cooling and leaking water in Server Room 3F',site:'Khobar Data Center',tech:'Imran Qureshi',time:'22m left',stock:[2,1],lang:'Tagalog'},
+ {id:'TKT-2026-007',p:'crit',trade:'Plumbing',st:'In progress',src:'photo',img:'pipe',t:'Burst main water pipe flooding Pump Room B1',site:'Riyadh HQ · King Fahd Road',tech:'Abdullah Al-Qahtani',time:'Responded in time',stock:[2,2],lang:'Arabic'},
+ {id:'TKT-2026-008',p:'crit',trade:'HVAC',st:'Open',src:'sensor',t:'Condensate drain blocked: server-room cooling unit 1 (KDC-CRAC-01)',site:'Khobar Data Center',tech:'Imran Qureshi',time:'24m left',stock:[1,1]},
+ {id:'TKT-2026-009',p:'high',trade:'Electrical',st:'Open',src:'photo',img:'light',t:'Whole corridor lights out on Level 2',site:'Riyadh HQ · King Fahd Road',tech:'Omar Saleh',time:'1h 40m left',stock:[4,0],lang:'Hindi',review:true},
+ {id:'TKT-2026-010',p:'med',trade:'General',st:'Open',src:'photo',img:'door',t:'Fire exit door closer broken, door slams',site:'Dammam Residential Compound C',tech:'Yusuf Rahman',time:'6h 12m left',stock:[1,0],lang:'Bengali'},
+];
+const PC={crit:['Critical','solid-crit','var(--crit)'],high:['High','crit','#D07A63'],med:['Medium','warn','var(--warn)'],low:['Low','','#BFC5B8']};
+const TI={HVAC:'❄',Electrical:'⚡',Plumbing:'💧',General:'🔧'};
+function thumb(t){if(t.src==='sensor')return `<div class="thumb" style="background:var(--ai-bg);color:var(--ai);font-size:10px;text-align:center;line-height:1.1">♥<br>Sensor</div>`;
+  const col={breaker:'#6F6A63',ac:'#9BA7B0',pipe:'#7D93A6',light:'#A8A592',door:'#A99C88'}[t.img];return `<div class="thumb" style="background:linear-gradient(135deg,${col},#2c2f2c)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg></div>`}
+function tkRow(t){const [l,c,col]=PC[t.p];return `<div class="tk" data-ticket="${t.id}"><span class="prio" style="background:${col}"></span>${thumb(t)}<div style="min-width:0"><div class="row wrap" style="gap:6px"><span class="tag ${c}">${l}</span><span class="tag">${TI[t.trade]} ${t.trade}</span><span class="tag ${t.st==='Parts ready'?'ok':t.st==='In progress'?'ai':''}">${t.st}</span>${t.review?'<span class="tag warn">Needs review · 54%</span>':''}<span class="code muted">${t.id}</span></div><div style="font-weight:500;margin-top:4px">${t.t}</div><div class="meta"><span>📍 ${t.site}</span><span>👷 ${t.tech}</span>${t.lang?`<span>🗣 ${t.lang} note</span>`:''}</div></div><div class="end"><div style="color:${t.time.includes('time')?'var(--ok)':'var(--ink)'}">⏱ ${t.time}</div><div class="muted" style="margin-top:4px"><span style="color:var(--ok)">●</span> ${t.stock[0]} in stock ${t.stock[1]?`<span style="color:var(--crit)">●</span> ${t.stock[1]} to order`:''}</div></div></div>`}
+document.getElementById('ticketList').innerHTML=TK.map(tkRow).join('');
+document.getElementById('incidentList').innerHTML=TK.slice(0,6).map(t=>{const[l,c]=PC[t.p];return `<div class="row" style="padding:9px 0;cursor:pointer" data-ticket="${t.id}">${thumb(t).replace('class="thumb" style="','class="thumb" style="width:36px;height:36px;font-size:0;').replace('<div class="thumb">','<div class="thumb" style="width:36px;height:36px">')}<div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.t}</div><div class="small muted">${t.id} · ${t.site}</div></div><span class="tag ${t.st==='Parts ready'?'ok':t.st==='In progress'?'ai':''}">${t.st}</span></div>`}).join('');
+document.getElementById('approvalList').innerHTML=[['Waiting on Imran Qureshi','Approve parts pick for TKT-2026-004','2 bearings · grease · WH2-Aisle3'],['Waiting on procurement','Purchase request PR-2026-014 for TKT-2026-005','Busbar connector ×1 · cable lug ×2 · wire ×5']].map(([a,b,c])=>`<div class="row" style="padding:11px 0"><div class="thumb" style="width:40px;height:40px">📦</div><div style="flex:1"><span class="tag warn">${a}</span><div style="font-weight:500;margin-top:4px">${b}</div><div class="small muted">${c}</div></div><button class="btn ghost sm">Nudge</button></div>`).join('');
+document.getElementById('tkKpis').innerHTML=[['Critical open','5','crit'],['Avg AI triage','7.1s',''],['SLA compliance','96.4%',''],['SLA breached','0',''],['Awaiting parts pick','3',''],['Purchase requests','4','warn']].map(([a,b,c])=>`<div class="card"><div class="small muted">${a}</div><div class="big" style="font-size:28px;margin-top:6px;color:${c?`var(--${c})`:'inherit'}">${b}</div></div>`).join('');
+const sites=[['Khobar Data Center','dc','2 critical · 4 assets','crit'],['Riyadh HQ · King Fahd Road','hq','1 in progress · 5 assets','warn'],['Dammam Residential Compound C','res','Hidden leak · 4 assets','warn'],['Dammam Admin Tower B','tw','1 critical ticket · 4 assets','crit'],['Riyadh HQ Tower','tower','Normal · 3 assets','ok'],];
+document.getElementById('siteCards').innerHTML=sites.slice(0,3).map(([n,k,s,c])=>`<div class="card sitecard"><div class="scn">${miniSite(k)}<span class="tag ${c} badge-float">${s}</span></div><div class="b row between"><div><b>${n}</b><div class="small muted">Health ${c==='ok'?96:c==='warn'?78:52} · SLA 100%</div></div><span class="round">↗</span></div></div>`).join('');
+document.getElementById('approvalCards').innerHTML=[
+ ['ALR-2026-001','Medium','Plumbing','Hidden leak at Block A water meter','Nasir Hussain','480 min',[['Pipe Repair Clamp 50mm','PL-CLP-50','Out of stock · 0 free','crit'],['PTFE Thread Seal Tape','PL-PTFE','In stock','ok']]],
+ ['ALR-2026-006','High','HVAC','Belt slip on Air handling unit 1','Imran Qureshi','120 min',[['V-belt B-52','HV-BLT-B52','In stock','ok']]],
+ ['TKT-2026-009','Review','Electrical','Low-confidence triage: corridor lights out','Omar Saleh','2 h',[['LED Panel 60x60','EL-LED-6060','In stock','ok']]],
+ ['PR-2026-014','Purchase','Procurement','Purchase request for TKT-2026-005','Procurement team','—',[['Busbar Comb Connector','—','Not in catalogue','crit'],['Electrical Cable Lug 6mm²','—','Not in catalogue','crit']]],
+].map(([id,p,tr,t,tech,sla,parts])=>`<div class="card"><div class="row between"><div class="row"><span class="tag ${p==='High'?'crit':'warn'}">${p}</span><span class="tag">${tr}</span><span class="code muted">${id}</span></div><span class="tag ai">✦ prepared by AI</span></div><h2 style="margin-top:10px">${t}</h2><div class="small muted">Technician: <b style="color:var(--ink)">${tech}</b> · respond within ${sla}</div><div class="list mt">${parts.map(([a,b,c,d])=>`<div class="row between" style="padding:8px 0;font-size:13px"><span>1× ${a} <span class="code muted">${b}</span></span><span class="tag ${d}">${c}</span></div>`).join('')}</div><label class="field mt" style="display:block"><span>Your name</span><input style="border:0;background:none;width:100%" placeholder="Recorded with your action"></label><div class="row mt"><button class="btn">Approve and dispatch</button><button class="btn ghost">Edit</button><button class="btn ghost">Dismiss</button></div></div>`).join('');
+document.getElementById('pickList').innerHTML=[
+ ['TKT-2026-004','Critical','HVAC','Bearing wear suspected: Chiller 1','21m left',[['WH2-Aisle3-Bin02','Motor Bearing 6309-2Z','HV-BRG-6309',2],['WH2-Aisle3-Bin05','Bearing Grease EP2 400g','HV-GRS-EP2',1]]],
+ ['TKT-2026-005','Critical','Electrical','Burnt 32A breaker in DB-04','22m left',[['WH1-Aisle3-ShelfB','32A Circuit Breaker','EL-BRK-32A',1],[null,'Busbar Comb Connector','',1],[null,'Electrical Cable Lug 6mm²','',2],[null,'Heat-Resistant Wire 6mm²','',5]]],
+ ['TKT-2026-008','Critical','HVAC','Condensate drain blocked: CRAC-01','24m left',[['WH2-Aisle1-Bin07','Condensate Pump Kit','HV-CDP-01',1],[null,'Drain Pan Sensor','',1]]],
+].map(([id,p,tr,t,tm,ps])=>`<div class="card" style="border-inline-start:4px solid var(--crit)"><div class="row between"><div class="row"><span class="tag solid-crit">${p}</span><span class="tag">${tr}</span><span class="code muted">${id}</span></div><span class="small">⏱ ${tm}</span></div><h3 style="margin-top:8px">${t}</h3><div class="list mt">${ps.map(([sh,n,sku,q])=>`<div class="row" style="padding:9px 0">${sh?`<span class="shelf">${sh}</span>`:`<span class="tag crit">🛒 Procurement needed</span>`}<div style="flex:1;font-size:13px;${sh?'':'color:var(--crit)'}">${n}<div class="code muted">${sku}</div></div><b>×${q}</b></div>`).join('')}</div><button class="btn mt" style="width:100%;justify-content:center">✓ Mark parts ready for technician</button></div>`).join('');
+document.getElementById('stockRows').innerHTML=[['EL-BRK-16A','16A Circuit Breaker','Electrical',20,0,'WH1-Aisle3-ShelfA'],['EL-BRK-32A','32A Circuit Breaker','Electrical',11,1,'WH1-Aisle3-ShelfB','TKT-2026-005 ×1'],['EL-CNT-25A','25A Contactor','Electrical',3,0,'WH1-Aisle3-ShelfE'],['HV-BRG-6309','Motor Bearing 6309-2Z','HVAC',4,2,'WH2-Aisle3-Bin02','TKT-2026-004 ×2'],['HV-GRS-EP2','Bearing Grease EP2 400g','HVAC',6,1,'WH2-Aisle3-Bin05','TKT-2026-004 ×1'],['PL-CLP-50','Pipe Repair Clamp 50mm','Plumbing',0,0,'WH3-Aisle1-Bin03'],['PL-PTFE','PTFE Thread Seal Tape','Plumbing',40,0,'WH3-Aisle1-Bin01'],['EL-LUG-16','Cable Lug 16mm²','Electrical',2,0,'WH1-Aisle4-Bin07']].map(([a,b,c,d,e,f,g])=>{const fr=d-e;return `<tr><td class="code">${a}</td><td><b style="font-weight:500">${b}</b></td><td class="muted">${c}</td><td>${d}</td><td>${e||'—'}</td><td>${fr<=3?`<span class="tag warn">⚠ Low stock</span> `:''}<b>${fr}</b></td><td class="code muted">${f}</td><td>${g?`<span class="tag ok">${g}</span>`:''}</td></tr>`}).join('');
+document.getElementById('techCards').innerHTML=[['Faisal Al-Harbi','Electrical','Dammam Admin Tower B','On the way','TKT-2026-005','22m','ai'],['Imran Qureshi','HVAC','Khobar Data Center','On site','TKT-2026-004 +2','21m','crit'],['Abdullah Al-Qahtani','Plumbing','Riyadh HQ','Working','TKT-2026-007','—','ok'],['Nasir Hussain','Plumbing','Dammam Compound C','Available','—','—','']].map(([n,tr,s,st,tk,t,c])=>`<div class="card"><div class="row"><div class="avatar">${n.split(' ').map(x=>x[0]).join('').slice(0,2)}</div><div><b>${n}</b><div class="small muted">${tr} · ${s}</div></div></div><div class="row between mt"><span class="tag ${c}">${st}</span><span class="code muted">${tk}</span></div><div class="row between small mt"><span class="muted">SLA left</span><b>${t}</b></div></div>`).join('');
+document.getElementById('dispatchLog').innerHTML=[['Technician','Faisal Al-Harbi','WHATSAPP','New job: TKT-2026-005 [CRITICAL] Burnt 32A breaker in DB-04 @ Dammam Admin Tower B. Respond by 06:24.'],['Storekeeper','Main storehouse','DASHBOARD','Prepare for TKT-2026-005: 1× EL-BRK-32A (WH1-Aisle3-ShelfB).'],['Procurement','Procurement team','EMAIL','Draft purchase requisition: 1× Busbar Comb Connector; 2× Cable Lug 6mm²; 5× Heat-Resistant Wire 6mm².'],['Technician','Imran Qureshi','WHATSAPP','Parts ready at the counter for TKT-2026-006.']].map(([a,b,c,d])=>`<div style="padding:10px 0"><div class="row between small"><span><b>${a}</b> <span class="muted">${b}</span> <span class="code muted">${c}</span></span><span class="muted">05:54</span></div><div style="font-size:13px;margin-top:3px">${d}</div></div>`).join('');
+const AS=[['Chiller 1','KDC-CH-01','Chiller','Khobar Data Center',31,'Chilled-water supply','6.8 °C',1],['Server-room cooling unit 1','KDC-CRAC-01','CRAC','Khobar Data Center',30,'Room air','23.8 °C',2],['Level 5 power meter','RHQ-PM-L5','Power meter','Riyadh HQ',70,'Power','87.7 kW',3],['Air handling unit 1','DAT-AHU-01','AHU','Dammam Admin Tower B',100,'Supply air','13.0 °C',4],['Chiller 1','DAT-CH-01','Chiller','Dammam Admin Tower B',100,'Chilled-water supply','6.6 °C',5],['Level 3 power meter','DAT-PM-L3','Power meter','Dammam Admin Tower B',100,'Power','16.0 kW',6],['Block A water meter','DRC-WM-01','Water meter','Dammam Compound C',82,'Flow','7.1 L/min',7],['Water booster pump 1','DRC-BP-01','Pump','Dammam Compound C',100,'Flow','3.3 L/s',8]];
+document.getElementById('assetGrid').innerHTML=AS.map(([n,tag,ty,s,h,sig,v,i])=>{const col=h<50?'var(--crit)':h<85?'var(--warn)':'var(--ok)',st=h<50?['Critical','solid-crit']:h<85?['Watch','warn']:['Normal','ok'];return `<div class="card asset" style="cursor:pointer" data-v="asset"><div class="row"><svg class="ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="#E3E5DC" stroke-width="5"/><circle cx="27" cy="27" r="22" fill="none" stroke="${col}" stroke-width="5" stroke-dasharray="${h*1.38} 138" stroke-linecap="round" transform="rotate(-90 27 27)"/><text x="27" y="32" text-anchor="middle" font-size="14" font-weight="600">${h}</text></svg><div style="min-width:0"><b>${n}</b><div class="small muted"><span class="code">${tag}</span> ${ty}</div></div></div><div class="row between small mt"><span class="muted">📍 ${s}</span><span class="tag ${st[1]}">${st[0]}</span></div><div class="hr"></div><div class="small muted">${sig}</div><div class="row between"><b style="font-size:20px;font-weight:500">${v}</b><span class="tag ok live"><span class="dot"></span>Live</span></div><svg class="spark" data-seed="${i}" data-color="${h<50?'#B9442F':'#3E7A57'}" viewBox="0 0 240 50" style="width:100%;height:44px"></svg></div>`}).join('');
+document.getElementById('drivers').innerHTML=[['Vibration','7.90 mm/s','Past a limit · usual now 2.30',100,'crit'],['Chilled-water supply','6.9 °C','Normal · usual 6.7',8,'ok'],['Chilled-water return','10.9 °C','Normal · usual 10.9',6,'ok'],['Compressor current','228 A','Normal · usual 212',12,'ok'],['Power','126.2 kW','Normal · usual 125.8',5,'ok'],['Discharge pressure','10.5 bar','Normal · usual 10.5',4,'ok']].map(([a,b,c,w,k])=>`<div class="r"><div class="row between"><span>${a}</span><b>${b}</b></div><div class="bar"><i style="width:${w}%;background:var(--${k})"></i></div><div class="small muted">${c}</div></div>`).join('');
+document.getElementById('sensorRows').innerHTML=[['Chilled-water supply temperature','Water temperature probe','6.9 °C'],['Chilled-water return temperature','Water temperature probe','10.9 °C'],['Compressor current','Current clamp','227 A'],['Power','Energy meter','128.5 kW'],['Vibration','Wireless vibration sensor','7.82 mm/s'],['Discharge pressure','Pressure transmitter','10.5 bar']].map(([a,b,c],i)=>`<tr><td><span style="color:${i===4?'var(--crit)':'var(--ok)'}">●</span> ${a}<div class="small muted">${b}</div></td><td style="text-align:end"><b>${c}</b></td><td><button class="small muted">✎ limits</button></td></tr>`).join('');
+document.getElementById('labSensors').innerHTML=document.getElementById('sensorRows').innerHTML.replace(/<tr>/g,'<div class="row between" style="padding:7px 0;font-size:12.5px">').replace(/<\/tr>/g,'</div>').replace(/<td[^>]*>/g,'<span>').replace(/<\/td>/g,'</span>');
+const AL=[['ALR-2026-003','Critical','Work order','Vibration above its critical limit','Chiller 1 · KDC-CH-01','Khobar Data Center','11 min ago','Machine',63,null,'up'],['ALR-2026-004','Critical','Work order','Drain pan level above its critical limit','Server-room cooling unit 1 · KDC-CRAC-01','Khobar Data Center','7 min ago','Machine',44,null,'up'],['ALR-2026-001','Medium','Waiting for approval','Water never stopped flowing at night','Block A water meter · DRC-WM-01','Dammam Residential Compound C','12 min ago','Waste',69,'about 2,750 SAR a month','wave'],['ALR-2026-002','Medium','Open','Power stays high at night','Level 5 power meter · RHQ-PM-L5','Riyadh HQ','12 min ago','Waste',69,'about 2,100 SAR a month','wave'],['ALR-2026-005','Low','Open','Power higher than usual for this time','Level 5 power meter · RHQ-PM-L5','Riyadh HQ','4 min ago','Machine',25,null,'step']];
+document.getElementById('alertGrid').innerHTML=AL.map(([id,sv,st,t,a,s,f,k,n,cost,sh],i)=>{const c=sv==='Critical'?'crit':sv==='Medium'?'warn':'';return `<div class="card" style="border-inline-start:4px solid ${c?`var(--${c})`:'#BFC5B8'};cursor:pointer" data-alert="${id}"><div class="row between"><div class="row"><span class="tag ${c==='crit'?'solid-crit':c}">${sv}</span><span class="tag ${st==='Work order'?'ok':st.startsWith('Wait')?'warn':''}">${st}</span></div><span class="code muted">${id}</span></div><h3 style="margin-top:8px;font-size:15px">${t}</h3><div class="small muted">${a} · 📍 ${s}</div><svg class="spark" data-seed="${20+i}" ${sh==='up'?'data-down=""':''} data-color="${c==='crit'?'#B9442F':'#4A524C'}" viewBox="0 0 240 50" style="width:100%;height:46px;margin-top:6px"></svg><div class="row between small muted"><span>First seen ${f} · ${k} · Times seen: ${n}</span></div>${cost?`<div class="small" style="color:#8A5E1A;font-weight:600;margin-top:4px">${cost}</div>`:''}</div>`}).join('');
+document.getElementById('readPath').innerHTML=[['Sensor','7.82 mm/s · every 5 s','done'],['Gateway','Collects Khobar sensors','drawn'],['Network','Carries the reading','drawn'],['Entrance','ingest() · checked and stored 06:05:15','done'],['Detector','Critical · 31/100','done'],['Alert','ALR-2026-003 · Critical','done'],['Work order','TKT-2026-004 · Imran Qureshi','now']].map(([a,b,c],i)=>`<div class="step ${c==='done'?'done':c==='now'?'now':''}" ${c==='drawn'?'style="border-top-style:dashed"':''}><span class="muted">${i+1}</span><b>${a}</b><div class="muted">${b}</div>${c==='drawn'?'<span class="tag" style="margin-top:4px">Drawn, not connected</span>':''}</div>`).join('');
+document.getElementById('stories').innerHTML=['Bearing wear: data-center chiller','Low refrigerant: server-room unit 2','Blocked drain: server-room unit','Belt slip: air handling unit','Stuck vibration sensor','Hidden leak for 3 nights','Level 5 left running at night','Leak sensor wet: Riyadh HQ'].map((s,i)=>`<button class="chip ${i?'':'on'}" style="${i?'background:var(--sim-bg);border-color:#D6CEEA;color:var(--sim)':'background:var(--sim);border-color:var(--sim)'}">${s}</button>`).join('');
+document.getElementById('running').innerHTML=[['Drain blocked','Server-room cooling unit 1 · KDC-CRAC-01',100,'ALR-2026-004','Critical'],['Bearing wear','Chiller 1 · KDC-CH-01',100,'ALR-2026-003','Critical'],['Running off-hours','Level 5 power meter · RHQ-PM-L5',100,'ALR-2026-002','Medium'],['Hidden water leak','Block A water meter · DRC-WM-01',50,'ALR-2026-001','Medium']].map(([a,b,p,id,s])=>`<div class="field" style="background:#fff"><div class="row between"><b>${a}</b><button class="btn ghost sm">■ Stop</button></div><div class="small" style="color:var(--ai)">${b}</div><div class="bar" style="margin:8px 0"><i style="width:${p}%;background:var(--sim)"></i></div><div class="row between small muted"><span>Effect ${p}% · Started by Supervisor</span><span class="row"><span class="code">${id}</span><span class="tag ${s==='Critical'?'solid-crit':'warn'}">${s}</span></span></div></div>`).join('');
+const DEMO=[['Burnt 32A breaker','Dammam Admin Tower B · اردو'],['Split AC leak in server room','Khobar Data Center · Tagalog'],['Burst main pipe','Riyadh HQ · العربية']];
+document.getElementById('demoCases').innerHTML=DEMO.map(([a,b],i)=>`<button class="chip ${i?'':'on'}">${a} · <span class="muted">${b}</span></button>`).join('');
+document.getElementById('wave').innerHTML=Array.from({length:42},(_,i)=>`<i style="height:${4+Math.abs(Math.sin(i*.7)*16)+(i%3)*2}px"></i>`).join('');
+document.getElementById('phonePhoto').innerHTML=`<svg viewBox="0 0 300 190" width="100%" height="100%"><rect width="300" height="190" fill="#B9BDB3"/><rect x="60" y="20" width="180" height="160" fill="#55595A"/><rect x="70" y="30" width="160" height="140" fill="#ECEBE6"/><rect x="78" y="36" width="44" height="12" fill="#F2C94C"/><text x="82" y="46" font-size="10" font-weight="700">DB-04</text>${[56,96,136].map(y=>Array.from({length:8},(_,i)=>`<rect x="${78+i*18}" y="${y}" width="13" height="28" fill="#fff" stroke="#999"/><rect x="${82+i*18}" y="${y+6}" width="5" height="9" fill="#333"/>`).join('')).join('')}<circle cx="155" cy="110" r="22" fill="#3a2a20" opacity=".85"/><circle cx="155" cy="110" r="9" fill="#F28C28" opacity=".9"/><circle cx="160" cy="104" r="3" fill="#FFD166"/></svg>`;
+
+/* chiller scene */
+(function(){const o=[430,120],g=[];
+  g.push(box(o,0,0,0,26,12,1,{top:'#5E6660',right:'#4B524D',left:'#424843'},16));
+  g.push(box(o,2,1.5,1,20,4,4,{top:'#DDE2E5',right:'#BFC7CC',left:'#AEB7BD'},16));
+  g.push(box(o,2,6.5,1,20,4,4,{top:'#DDE2E5',right:'#BFC7CC',left:'#AEB7BD'},16));
+  g.push(box(o,7,3,5,9,6,3.4,{top:'#3E7A70',right:'#2F625A',left:'#28554E'},16));
+  g.push(box(o,17,3.5,5,4,4,2.5,{top:'#E9EAE3'},16));
+  g.push(box(o,22.5,2,1,3,8,5,{top:'#CFD5D8',right:'#AEB7BD'},16));
+  g.push(box(o,18,10.6,1.2,3,1,3.2,{top:'#F4F3EE',right:'#E2E3DB'},16));
+  document.getElementById('chillerScene').innerHTML=g.join('')+`<g transform="translate(760 70)"><rect width="90" height="60" rx="8" fill="#F4F3EE" stroke="#BFC5B8"/><line x1="25" y1="0" x2="20" y2="-40" stroke="#1D231F" stroke-width="3"/><line x1="65" y1="0" x2="70" y2="-40" stroke="#1D231F" stroke-width="3"/><text x="45" y="80" font-size="11" text-anchor="middle" fill="#4A524C">Gateway</text></g>`;
+  const pins=[[9,4,8.4,'7.82 mm/s',1],[3,2,5,'6.9 °C'],[3,7,5,'10.9 °C'],[19,5,7.5,'227 A'],[19,11,4.4,'128.5 kW'],[23,5,6,'10.5 bar']];
+  const svg=document.getElementById('chillerScene'),host=document.getElementById('chillerPins');
+  const place=()=>{const b=svg.getBoundingClientRect(),sc=Math.min(b.width/900,b.height/460),dx=(b.width-900*sc)/2,dy=(b.height-460*sc)/2;
+   host.innerHTML=pins.map(([x,y,z,t,c])=>{const [px,py]=P(o[0],o[1],x,y,z,16);return `<div class="pin" style="left:${dx+px*sc}px;top:${dy+py*sc}px"><div class="lbl ${c?'crit':''}" style="${c?'':'background:#fff'}">● ${t}</div><div class="stem" style="height:18px"></div><div class="head" style="background:${c?'var(--crit)':'var(--ok)'};width:10px;height:10px"></div></div>`}).join('')};
+  window._placeChiller=place;place();addEventListener('resize',place)})();
+
+/* vibration chart */
+(function(){const r=rnd(5),W=900,H=200,y=v=>H-v/10*H+10;let d='',band='';const n=120;
+  for(let i=0;i<n;i++){const x=i*(680/n)+40;let v=2.3+(r()-.5)*.35;if(i>96)v=7.6+(r()-.5)*.5;d+=(i?'L':'M')+x.toFixed(1)+' '+y(v).toFixed(1)}
+  document.getElementById('vibChart').innerHTML=`<rect x="40" y="${y(2.8)}" width="680" height="${y(1.8)-y(2.8)}" fill="#E3E6DC"/><rect x="${40+96*680/n}" y="10" width="${680-96*680/n}" height="${H}" fill="var(--crit)" opacity=".07"/><line x1="40" x2="880" y1="${y(4.5)}" y2="${y(4.5)}" stroke="var(--warn)" stroke-dasharray="6 5"/><line x1="40" x2="880" y1="${y(7.1)}" y2="${y(7.1)}" stroke="var(--crit)" stroke-dasharray="2 4"/><path d="${d}" fill="none" stroke="#1D231F" stroke-width="1.6"/><path d="M720 ${y(7.8)} L880 ${y(9.2)}" stroke="var(--ai)" stroke-dasharray="5 5" stroke-width="1.6"/>${[0,5,10].map(v=>`<text x="30" y="${y(v)+4}" font-size="10" text-anchor="end" fill="#7A8278">${v}</text>`).join('')}${['00:00','01:30','03:00','04:30','06:00'].map((t,i)=>`<text x="${40+i*170}" y="${H+24}" font-size="10" fill="#7A8278">${t}</text>`).join('')}`})();
+
+document.querySelectorAll('svg.spark').forEach(spark);
+heroScene();
+
+/* ---------- drawers ---------- */
+const scrim=document.getElementById('scrim');
+function closeAll(){document.querySelectorAll('.drawer,.copilot,.scrim').forEach(e=>e.classList.remove('on'))}
+scrim.onclick=closeAll;addEventListener('keydown',e=>e.key==='Escape'&&closeAll());
+function openTicket(id){const t=TK.find(x=>x.id===id)||TK[1];const [l,c]=PC[t.p];const d=document.getElementById('ticketDrawer');
+ d.innerHTML=`<div class="row between"><div class="row wrap"><span class="code muted">${t.id}</span><span class="tag ${c}">${l}</span><span class="tag">${TI[t.trade]} ${t.trade}</span><span class="tag">${t.st}</span><span class="tag crit">⏱ ${t.time}</span></div><button class="round" onclick="closeAll()">✕</button></div>
+ <h1 style="font-size:24px;margin-top:10px">${t.t}</h1><div class="small muted">📍 ${t.site}</div>
+ <div class="grid mt" style="grid-template-columns:5fr 7fr">
+  <div><div class="photo" style="height:230px">${document.getElementById('phonePhoto').innerHTML}</div>
+   <div class="rec"><span class="round" style="width:30px;height:30px">▶</span><div class="wave">${document.getElementById('wave').innerHTML}</div><span class="code">0:07</span></div>
+   <div class="ai-panel mt"><div class="row between"><b>✦ AI triage</b><span class="tag ai">AI model</span></div>
+    <div class="small muted mt">Translation</div><p style="font-size:13px"><span class="tag">EN</span> In distribution board DB-04, the 32 ampere breaker has burned out, smoke is coming out and there is a smell of burning. Please send someone immediately.</p>
+    <p style="font-size:13px;direction:rtl;margin-top:6px"><span class="tag">AR</span> في لوحة التوزيع DB-04 احترق قاطع الدائرة بقدرة 32 أمبير، ويخرج منه دخان وتنبعث رائحة احتراق. يرجى إرسال أحد الفنيين فورًا.</p>
+    <details class="field mt" style="background:#fff"><summary class="small">Worker note (original) · UR</summary><p style="direction:rtl;font-size:13px;margin-top:6px">ڈسٹری بیوشن بورڈ DB-04 میں 32 ایمپیئر کا بریکر جل گیا ہے…</p></details>
+    <div class="grid g2 mt" style="gap:8px"><div class="field"><span>Confidence</span><b>97%</b></div><div class="field"><span>Triage time</span><b>9.1 s</b></div></div>
+    <div class="small muted mt">Why critical: smoke and burning smell match the fire-risk rule. The 30-minute deadline comes from the SLA table, not the model.</div></div></div>
+  <div><div class="card"><div class="row between"><h2>Inspection form</h2><span class="code muted">FORM_ELECTRICAL_V1</span></div>
+    <div class="grid g2 mt" style="gap:8px"><div class="field"><span>Panel / circuit ID</span><b>DB-04</b></div><div class="field"><span>Fault type</span><b>Short circuit</b></div><div class="field crit"><span>Safety hazard</span><b>High fire risk</b></div><div class="field crit"><span>Power shutdown required</span><b>Yes</b></div></div>
+    <div class="field mt"><span>Recommended PPE</span><div class="row wrap" style="gap:5px;margin-top:4px"><span class="tag">Arc-flash face shield</span><span class="tag">Insulated gloves</span><span class="tag">Flame-resistant coveralls</span><span class="tag">CO₂ extinguisher</span></div></div>
+    <div class="row mt"><button class="btn ghost sm">✎ Correct the AI</button><span class="small muted">Corrections are kept as training data.</span></div></div>
+   <div class="card mt"><h2>Storehouse parts availability</h2><table class="mt"><thead><tr><th>Part</th><th>Qty</th><th>Stock</th><th>Shelf</th></tr></thead><tbody>
+    <tr><td><b style="font-weight:500">32A Circuit Breaker</b><div class="code muted">EL-BRK-32A</div><div class="small muted">Middle row of DB-04 is burnt.</div></td><td>1</td><td><span class="tag ok">In stock</span><div class="small" style="color:var(--ok)">1 reserved</div><div class="small muted">Hold expires 16 Dec, 05:54</div></td><td><span class="shelf">WH1-Aisle3-ShelfB</span></td></tr>
+    <tr><td><b style="font-weight:500">Busbar Comb Connector</b><div class="small muted">May be heat-damaged.</div></td><td>1</td><td><span class="tag crit">Out of stock</span><div class="small" style="color:var(--crit)">🛒 1 to order</div><div class="small muted">Not in catalogue</div></td><td>—</td></tr>
+    <tr><td><b style="font-weight:500">Electrical Cable Lug 6mm²</b></td><td>2</td><td><span class="tag warn">Partial</span><div class="small muted">2 of 4 reserved</div></td><td><span class="shelf">WH1-Aisle4-Bin07</span></td></tr></tbody></table></div>
+   <div class="card mt"><h2>Lifecycle</h2><div class="steps mt" style="grid-template-columns:repeat(4,1fr)"><div class="step done"><b>✓ Open</b>15 Dec, 05:54</div><div class="step now"><b>Parts ready</b>—</div><div class="step"><b>In progress</b>—</div><div class="step"><b>Resolved</b>—</div></div>
+    <div class="grid g3 mt" style="gap:8px"><div class="field"><span>Reported by</span><b>Muhammad Asif</b></div><div class="field"><span>Technician</span><b>${t.tech}</b></div><div class="field"><span>SLA deadline</span><b>15 Dec, 06:24</b></div></div>
+    <div class="row mt"><button class="btn">Start work</button><button class="btn ghost">Reassign</button></div></div>
+   <div class="card mt"><h2>Dispatch log</h2><div class="list mt">${document.getElementById('dispatchLog').innerHTML}</div></div></div></div>`;
+ d.classList.add('on');scrim.classList.add('on')}
+function openAlert(id){const d=document.getElementById('alertDrawer');const leak=id==='ALR-2026-001';
+ d.innerHTML=`<div class="row between"><div class="row wrap"><span class="code muted">${id}</span><span class="tag ${leak?'warn':'solid-crit'}">${leak?'Medium':'Critical'}</span><span class="tag">${leak?'Waste':'Machine'}</span><span class="tag sim">Demo lab · ${leak?'Hidden water leak':'Bearing wear'}</span><span class="tag sim">Simulated data</span></div><button class="round" onclick="closeAll()">✕</button></div>
+ <h1 style="font-size:24px;margin-top:10px">${leak?'Water never stopped flowing at night':'Vibration above its critical limit'}</h1><div class="small muted">${leak?'Block A water meter · DRC-WM-01 · Dammam Residential Compound C':'Chiller 1 · KDC-CH-01 · Khobar Data Center'} · <a href="#" data-v="asset" style="color:var(--ai)">Open the asset ↗</a></div>
+ <div class="card mt"><h3>From sensor to technician</h3><div class="steps mt">${(leak?[['Detected','by the rules · 05:52','done'],['Diagnosed','AI model · +0:00','done'],['Parts','1 of 2 in stock',''],['Work order','Waiting for approval','now'],['Dispatched','Waiting',''],['Resolved','Waiting','']]:[['Detected','by the rules · 05:53','done'],['Diagnosed','AI model · +0:00','done'],['Parts','2 of 2 in stock · +0:59','done'],['Work order','Supervisor · +0:59','done'],['Dispatched','Imran Qureshi · +0:59','done'],['Resolved','Open','now']]).map(([a,b,c])=>`<div class="step ${c}"><b>${c==='done'?'✓ ':''}${a}</b><span class="muted">${b}</span></div>`).join('')}</div></div>
+ <div class="grid mt" style="grid-template-columns:5fr 7fr">
+  <div><div class="card"><h3>Why</h3><p style="margin-top:6px;font-size:13px">● ${leak?'Water flow never fell below <b>7.1 L/min</b> between 01:00 and 04:00 on <b>3 of the last 3 nights</b>. About <b>10.2 m³</b> lost a day.':'Vibration at <b>7.89 mm/s</b>, above its critical limit of <b>7.10 mm/s</b>.'}</p>${leak?'<div class="waste mt" style="padding:10px"><b>About 2,750 SAR a month</b> at 9.00 SAR per m³, before VAT</div>':''}<p class="small muted mt">Found by rules: the limits, the usual range for this hour and kind of day, and the trend. The fault named is the closest known pattern, not a confirmed cause.</p></div>
+   <div class="ai-panel mt"><div class="row between"><b>✦ Diagnosis</b><span class="tag ai">AI model</span></div><p style="font-size:13px;margin-top:8px">${leak?'The Block A meter shows water that never stops at night: 7.1 L/min against a normal 1.2 L/min, three nights in a row. This points to a hidden leak, most likely a valve or a buried pipe joint.':'Chiller 1 cools the server room and shows vibration of 7.89 mm/s against a warning limit of 4.5. The pattern matches bearing wear with a score of 0.8.'}</p>
+    <div class="small muted mt">Likely causes</div><span class="tag ai">${leak?'Hidden leak · likely':'Bearing wear · likely'}</span>
+    <div class="small muted mt">Inspection steps</div><ol style="font-size:12.5px;padding-inline-start:18px;margin-top:4px;display:grid;gap:4px">${(leak?['Close all taps in Block A and read the meter for 15 minutes.','Isolate risers one at a time to find the zone.','Check the toilet cisterns and the roof tank float valve.','Inspect visible joints in the pump room.']:['Listen and feel at the compressor and motor to find where the vibration is strongest.','Measure at the motor bearings with a handheld meter and compare.','Check bearing temperature and look for dry bearings.','Check coupling alignment and anti-vibration mounts.','If worn, switch the server-room load to standby before replacing.']).map(s=>`<li>${s}</li>`).join('')}</ol>
+    <div class="need warn mt"><span>⚠</span><div><b>Safety:</b> ${leak?'Shut the zone valve before opening any wall or floor.':'Apply lockout/tagout before touching any rotating part.'}</div></div>
+    <p class="small muted mt">Written by the AI model from the evidence and checked by the server. Parts come from the pattern, never from the model.</p></div></div>
+  <div><div class="card"><h3>Evidence</h3><p class="small muted">The last ${leak?'three nights':'3 hours'} as the detector saw them when the alert opened.</p><svg class="spark" data-seed="${leak?44:5}" ${leak?'':'data-down=""'} data-color="#1D231F" viewBox="0 0 240 50" style="width:100%;height:160px"></svg></div>
+   <div class="card mt"><h3>Timeline</h3><div class="tl mt"><div>Detected · 05:53 · Detector</div><div class="ai">Diagnosed · 05:53 · Detector · ${leak?'Hidden water leak':'Bearing wear'}</div>${leak?'<div>Work order prepared · 05:53 · waiting for a person</div>':'<div class="crit">Got worse · Warning → Critical · 05:53</div><div>Parts checked · 05:54 · Detector</div><div>Work order created · 05:54 · Supervisor · TKT-2026-004</div><div>Technician dispatched · 05:54 · Imran Qureshi</div>'}</div></div>
+   ${leak?'<div class="card mt"><h3>Work order</h3><div class="small muted">Medium · Plumbing · respond within 480 min · Technician: <b style="color:var(--ink)">Nasir Hussain</b></div><div class="row mt"><button class="btn">Approve and dispatch</button><button class="btn ghost">Dismiss with a reason</button></div></div>':''}</div></div>`;
+ d.querySelectorAll('svg.spark').forEach(spark);d.classList.add('on');scrim.classList.add('on')}
+
+/* ---------- routing ---------- */
+function go(v){closeAll();document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===v||(v==='asset'&&b.dataset.v==='assets')));if(b=document.querySelector('#nav [aria-current]'))b.setAttribute('aria-current','page');scrollTo({top:0});if(v==='labs')setTimeout(()=>window._placeChiller(),50);if(v==='command')setTimeout(()=>dispatchEvent(new Event('resize')),50)}
+var b;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-v],[data-ticket],[data-alert]');if(!t)return;e.preventDefault();if(t.dataset.ticket)openTicket(t.dataset.ticket);else if(t.dataset.alert)openAlert(t.dataset.alert);else go(t.dataset.v)});
+document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}));
+document.getElementById('labSeg').addEventListener('click',e=>{const l=e.target.closest('button')?.dataset.lab;if(!l)return;document.getElementById('lab-sensor').style.display=l==='sensor'?'':'none';document.getElementById('lab-demo').style.display=l==='demo'?'':'none';if(l==='sensor')window._placeChiller()});
+document.getElementById('autonomy').addEventListener('click',e=>{const t={Advisory:'Explains the fault. A person creates the work order.',Assisted:'Prepares the work order; a person presses Approve and dispatch.',Autopilot:'Dispatches high and critical machine alerts with strong evidence by itself. Waste always waits.'}[e.target.textContent];if(t)document.getElementById('autonomyTxt').textContent=t});
+document.getElementById('askBtn').onclick=()=>{document.getElementById('copilot').classList.add('on');scrim.classList.add('on')};
+document.getElementById('copClose').onclick=closeAll;
+const toast=document.getElementById('toast');
+document.getElementById('demoToast').onclick=document.getElementById('bellBtn').onclick=()=>toast.classList.add('on');
+document.getElementById('toastX').onclick=document.getElementById('toastMute').onclick=()=>toast.classList.remove('on');
+setTimeout(()=>{if(location.hash!=='#public')toast.classList.add('on')},2500);
+
+/* report pipeline */
+const STEPS=[['Photo and voice note received','0.2s'],['Voice note transcribed · Urdu','1.6s'],['Triage: photo + words in one call','6.1s'],['Checked against the schema','0.1s'],['Parts matched in the storehouse','0.4s'],['Technician chosen · deadline set','0.2s'],['Messages logged','0.1s']];
+function renderFlow(n){document.getElementById('flow').innerHTML=STEPS.map(([a,t],i)=>`<div class="st ${i===n?'run':''}" style="opacity:${i<=n?1:.45}"><span class="ic" style="${i<n?'background:var(--ok);color:#fff;border:0':''}">${i<n?'✓':i+1}</span><span>${a}</span><span class="t">${i<n?t:i===n?'…':''}</span></div>`).join('')}
+renderFlow(-1);
+document.getElementById('submitBtn').onclick=()=>{let i=0;document.getElementById('resultCard').style.display='none';document.getElementById('pipeT').textContent='Running';const tick=()=>{renderFlow(i);if(i++<STEPS.length)setTimeout(tick,520);else{document.getElementById('pipeT').textContent='Done in 9.1 s';document.getElementById('resultCard').style.display=''}};tick()};
+
+/* ---------- i18n (key strings; real build: every string) ---------- */
+const AR={'nav.command':'مركز القيادة','nav.tickets':'البلاغات','nav.approvals':'الموافقات','nav.store':'المستودع','nav.dispatch':'الفنيون','nav.assets':'نبض الأصول','nav.alerts':'التنبيهات','nav.labs':'المختبرات','nav.settings':'الإعدادات','report.btn':'الإبلاغ عن عطل','ask':'اسأل Field-Ops','greet':'صباح الخير يا مها · الثلاثاء 15 ديسمبر','cc.title':'مركز القيادة','sample':'بيانات تجريبية','live':'مباشر','range':'اليوم · 5 مواقع','brief.t':'ملخص العمليات','brief.p':'عطلان حرجان في مركز بيانات الخبر، وكلاهما يغذّي غرفة الخوادم. اهتزاز المبرّد 1 أعلى من المعتاد بـ3.4 مرات، والفني على بعد 12 دقيقة ومعه المحامل محجوزة. وتسرّب مخفي في المبنى A يكلّف نحو 2,750 ريالًا شهريًا.','brief.src':'كتبه نموذج الذكاء الاصطناعي من 93 حساسًا و7 بلاغات · 09:40','needs':'يحتاج انتباهك','n1':'اهتزاز المبرّد 1 تجاوز الحد الحرج','n1s':'KDC-CH-01 · تم إرسال الفني','n2':'أمرا عمل ينتظران موافقتك','n2s':'الوضع المساعد · تسرّب وانزلاق سير','health':'صحة الخدمة','sla':'الالتزام بالاتفاقية','fleet':'صحة الأصول','parts':'القطع جاهزة في الوقت','g.t':'ساعة الاستجابة','g1':'في الوقت','g2':'معرّض للتأخير','g3':'متأخر','k1':'البلاغات المفتوحة','k1u':'نشط','k2':'الفرز بالذكاء الاصطناعي','k3':'المستودع','k3u':'بانتظار التجهيز','k4':'الهدر الليلي','pa':'موافقات معلّقة','ai2':'الأعطال النشطة','rp.t':'الإبلاغ عن عطل','rp.s':'ما يراه العامل على هاتفه، وما يفعله الذكاء الاصطناعي في الثواني التسع التالية.','pipe':'الفرز بالذكاء الاصطناعي مباشرة','tk.t':'البلاغات','tk.s':'بلاغات الأشخاص وأوامر العمل من الحساسات في قائمة واحدة، الأكثر إلحاحًا أولًا.','ap.t':'الموافقات','st.t':'المستودع','dp.t':'الفنيون','as.t':'نبض الأصول','al.t':'التنبيهات','lb.t':'المختبرات','se.t':'الإعدادات'};
+const EN={};document.querySelectorAll('[data-i]').forEach(e=>EN[e.dataset.i]=e.textContent);
+document.getElementById('langBtn').onclick=()=>{const ar=document.documentElement.lang!=='ar';document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';document.getElementById('langLbl').textContent=ar?'EN':'ع';document.querySelectorAll('[data-i]').forEach(e=>e.textContent=(ar?AR:EN)[e.dataset.i]||EN[e.dataset.i]);dispatchEvent(new Event('resize'))};
+
+/* public page */
+function showPublic(on){document.querySelector('.app').style.display=on?'none':'';document.getElementById('publicPage').style.display=on?'':'none';document.getElementById('toast').classList.remove('on');scrollTo({top:0});if(on){document.getElementById('pubPhoto').innerHTML=document.getElementById('phonePhoto').innerHTML;document.getElementById('pubWave').innerHTML=document.getElementById('wave').innerHTML}}
+document.getElementById('pubOpen').onclick=()=>{location.hash='public';showPublic(true)};
+document.getElementById('pubBack').onclick=()=>{location.hash='';showPublic(false)};
+document.getElementById('pubSend').onclick=()=>{document.getElementById('pubForm').style.display='none';document.getElementById('pubDone').style.display='';scrollTo({top:0})};
+document.getElementById('pubAgain').onclick=()=>{document.getElementById('pubForm').style.display='';document.getElementById('pubDone').style.display='none'};
+if(location.hash==='#public')showPublic(true);
+</script>
+</body>
+</html>
