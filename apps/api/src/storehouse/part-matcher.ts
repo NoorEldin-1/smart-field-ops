@@ -9,18 +9,23 @@ export interface CataloguePart {
   keywords: string[];
 }
 
+const MAX_TEXT = 500;
+const MAX_WORD = 64;
+
 const STOP = new Set(["the", "a", "an", "of", "for", "and", "with", "new", "replacement", "unit", "x", "pcs", "piece", "set", "kit"]);
 
 /** Normalises units so "32 amp", "32 Amps", "32 ایمپیئر" and "32A" all become "32a". */
 export function normalise(text: string): string {
+  // Bounded input and bounded quantifiers keep the regexes linear on hostile text.
   return text
+    .slice(0, MAX_TEXT)
     .toLowerCase()
     .replace(/²/g, "")
-    .replace(/(\d+(?:\.\d+)?)\s*(amps?|ampere|a\b|ایمپیئر|امپیئر|أمبير|امبير|अम्पीयर|एम्पियर)/g, "$1a")
-    .replace(/(\d+(?:\.\d+)?)\s*(mm2|mm|مم|ملم)/g, "$1mm")
-    .replace(/(\d+(?:\.\d+)?)\s*(kw|كيلوواط)/g, "$1kw")
-    .replace(/(\d+(?:\.\d+)?)\s*(µf|uf|mfd)/g, "$1uf")
-    .replace(/(\d+(?:\.\d+)?)\s*(hp)/g, "$1hp");
+    .replace(/(\d{1,6}(?:\.\d{1,3})?)\s{0,3}(amps?|ampere|a\b|ایمپیئر|امپیئر|أمبير|امبير|अम्पीयर|एम्पियर)/g, "$1a")
+    .replace(/(\d{1,6}(?:\.\d{1,3})?)\s{0,3}(mm2|mm|مم|ملم)/g, "$1mm")
+    .replace(/(\d{1,6}(?:\.\d{1,3})?)\s{0,3}(kw|كيلوواط)/g, "$1kw")
+    .replace(/(\d{1,6}(?:\.\d{1,3})?)\s{0,3}(µf|uf|mfd)/g, "$1uf")
+    .replace(/(\d{1,6}(?:\.\d{1,3})?)\s{0,3}(hp)/g, "$1hp");
 }
 
 export function tokenize(text: string): string[] {
@@ -34,6 +39,8 @@ const RATING = /^(\d+(\.\d+)?(a|mm|kw|uf|hp)|\d{3,})$/;
 export const ratings = (tokens: Iterable<string>) => new Set([...tokens].filter((t) => RATING.test(t)));
 
 export function levenshtein(a: string, b: string): number {
+  a = a.slice(0, MAX_WORD);
+  b = b.slice(0, MAX_WORD);
   if (a === b) return 0;
   const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {

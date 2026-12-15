@@ -18,11 +18,12 @@ RULES: list[tuple[str, re.Pattern]] = [
     ("list_tickets", re.compile(r"open tickets|tickets|requests|بلاغات|طلبات|تذاكر", re.IGNORECASE)),
     ("draft_purchase", re.compile(r"order more|purchase|buy|reorder|اطلب|شراء|اشتر", re.IGNORECASE)),
 ]
-REASSIGN = re.compile(r"reassign|give .* to|move .* to|أعد إسناد|حوّل|حول .* إلى", re.IGNORECASE)
+REASSIGN = re.compile(r"reassign|give|move|أعد إسناد|حوّل|حول", re.IGNORECASE)
 WORSE = re.compile(r"worse|health|condition|status of|how is|why did|ساء|حالة|صحة|تدهور", re.IGNORECASE)
 
 
 def plan(message: str, tools: list[str]) -> list[dict]:
+    message = message[:1000]
     calls: list[dict] = []
 
     def add(name: str, args: dict | None = None) -> None:
