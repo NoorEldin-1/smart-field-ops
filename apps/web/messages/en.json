@@ -35,7 +35,10 @@
     "search": "Search",
     "language": "العربية",
     "languageShort": "ع",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "assets": "Asset Pulse",
+    "alerts": "Alerts",
+    "ask": "Ask Field-Ops"
   },
   "priority": {
     "CRITICAL": "Critical",
@@ -149,7 +152,9 @@
     "siteActive": "{n, plural, one {# active ticket} other {# active tickets}}",
     "siteCritical": "{n} critical",
     "allClear": "All sites normal",
-    "autonomyNote": "The model explains; parts, the technician and the deadline come from rules."
+    "autonomyNote": "The model explains; parts, the technician and the deadline come from rules.",
+    "needAlert": "{tag}: {title}",
+    "needAlertSub": "Machine alert waiting for a person"
   },
   "report": {
     "title": "Report a fault",
@@ -582,5 +587,281 @@
   },
   "kit": {
     "title": "Component kit"
+  },
+  "assets": {
+    "title": "Asset Pulse",
+    "sub": "Live readings from the sensors on chillers, air handling units, pumps and meters.",
+    "simulated": "Simulated data",
+    "every5s": "Live · every 5 s",
+    "live": "Live",
+    "kpi": {
+      "assets": "Assets monitored",
+      "onSites": "on {n} sites",
+      "sensors": "Sensors reporting",
+      "allSending": "all sending",
+      "someSilent": "{n} silent",
+      "newest": "Newest reading",
+      "secondsAgo": "{n}s ago",
+      "ingestOk": "ingest healthy",
+      "ingestQuiet": "no recent readings",
+      "alerts": "Active alerts",
+      "alertSplit": "{c} critical · {m} medium · {l} low",
+      "fleet": "Fleet health",
+      "healthSplit": "{c} critical · {w} watch · {n} normal"
+    },
+    "filterSite": "Site",
+    "filterType": "Type",
+    "filterState": "Health",
+    "allSites": "All sites",
+    "allTypes": "All types",
+    "allN": "All {n}",
+    "criticalN": "Critical {n}",
+    "watchN": "Watch {n}",
+    "normalN": "Normal {n}",
+    "loadError": "Could not load the assets.",
+    "noneMatch": "No asset matches these filters.",
+    "healthOf": "Health {score} of 100",
+    "alertsN": "{n, plural, one {# alert} other {# alerts}}",
+    "type": {
+      "CHILLER": "Chiller",
+      "AHU": "Air handling unit",
+      "CRAC": "Server-room cooling unit",
+      "PUMP": "Booster pump",
+      "POWER_METER": "Power meter",
+      "WATER_METER": "Water meter",
+      "LEAK_ROPE": "Leak detection rope"
+    },
+    "state": {
+      "CRITICAL": "Critical",
+      "WARNING": "Warning",
+      "WATCH": "Watch",
+      "NORMAL": "Normal",
+      "UNKNOWN": "No data"
+    },
+    "severity": {
+      "CRITICAL": "Critical",
+      "HIGH": "High",
+      "MEDIUM": "Medium",
+      "LOW": "Low"
+    },
+    "waste": {
+      "title": "☾ Waste found at night",
+      "none": "No waste found at night.",
+      "window": "01:00–04:00 · before VAT",
+      "water": "💧 <b>{n} m³</b> of water lost a day",
+      "power": "⚡ <b>{n} kWh</b> a night above usual",
+      "money": "about {n} SAR a month"
+    },
+    "chart": {
+      "noData": "No readings in this range yet.",
+      "value": "Reading",
+      "band": "Usual range for the hour",
+      "forecast": "Forecast",
+      "range": "Time range",
+      "r1h": "1 h",
+      "r6h": "6 h",
+      "r1d": "1 d",
+      "r1w": "1 w",
+      "warnAbove": "Warning above {v}",
+      "critAbove": "Critical above {v}",
+      "warnBelow": "Warning below {v}",
+      "forecastNote": "Forecast: limit in about {h} h (a projection of the trend, not a failure date)"
+    },
+    "limits": {
+      "title": "Limits · {name}",
+      "warnLow": "Warning below",
+      "warnHigh": "Warning above",
+      "critLow": "Critical below",
+      "critHigh": "Critical above",
+      "noLimit": "No limit",
+      "note": "This sensor can read {min}–{max} {unit}. These are demonstration limits, not the manufacturer's. New values count from the next check, within seconds.",
+      "saved": "Limits saved.",
+      "notNumber": "Limits must be numbers.",
+      "save": "Save limits",
+      "cancel": "Cancel",
+      "defaults": "Back to the defaults"
+    },
+    "drivers": {
+      "title": "What drives the score",
+      "rules": "From the rules",
+      "none": "No readings yet.",
+      "usual": "usual {v}",
+      "state": {
+        "ok": "Normal",
+        "watch": "Unusual",
+        "warn": "Past warning",
+        "crit": "Past a limit",
+        "nodata": "No data"
+      }
+    },
+    "notFound": "This asset does not exist.",
+    "back": "← All assets",
+    "servesServerRoom": "cools a server room",
+    "health": "Health",
+    "updatedAt": "Updated {time}",
+    "openAlerts": "Open alerts",
+    "sensors": "Sensors on this machine",
+    "showSignal": "Show",
+    "level": {
+      "NORMAL": "Normal",
+      "WARNING": "Warning",
+      "CRITICAL": "Critical",
+      "none": "No data"
+    }
+  },
+  "alerts": {
+    "drawer": "Alert",
+    "title": "Alerts",
+    "sub": "What the detector found. It checks every monitored asset every 10 seconds.",
+    "scope": "Active or closed",
+    "activeN": "Active {n}",
+    "closedN": "Closed {n}",
+    "kindFilter": "Kind",
+    "all": "All",
+    "noneActive": "No active alerts",
+    "noneActiveBody": "Every monitored machine is inside its limits and its usual range.",
+    "noneClosed": "No closed alerts yet",
+    "kind": {
+      "MACHINE": "Machine",
+      "WASTE": "Waste",
+      "SENSOR": "Sensor"
+    },
+    "state": {
+      "OPEN": "Open",
+      "ACKNOWLEDGED": "Acknowledged",
+      "TICKETED": "Work order",
+      "CLEARED": "Cleared",
+      "DISMISSED": "Dismissed",
+      "RESOLVED": "Resolved"
+    },
+    "simulated": "Simulated data",
+    "openAsset": "Open the asset ↗",
+    "why": "Why",
+    "factSignal": "{name}: {v} {unit}",
+    "factSignalUsual": "{name}: {v} {unit}, usual {u}",
+    "fact": {
+      "value": "Reading: {v} {unit}",
+      "limit": "Limit: {v} {unit}",
+      "usual": "Usual for this hour: {v} {unit}",
+      "forecastHours": "Trend reaches the limit in about {v} h",
+      "nightsHit": "Nights with waste: {v}",
+      "nights": "Nights checked: {v}",
+      "m3PerDay": "Water lost: {v} m³ a day",
+      "kwhPerNight": "Extra power: {v} kWh a night",
+      "minNightFlowLmin": "Lowest night flow: {v} L/min",
+      "usualNightKw": "Usual night power: {v} kW",
+      "minutes": "For {v} min",
+      "seconds": "Silent for {v} s",
+      "meanJump": "Jump: {v} {unit}",
+      "min": "Lowest: {v} {unit}",
+      "max": "Highest: {v} {unit}"
+    },
+    "sarMonth": "About {n} SAR a month",
+    "beforeVat": "at {m3} SAR per m³ and {kwh} SAR per kWh, before VAT",
+    "foundBy": "Found by rules: the limits, the usual range for this hour and kind of day, and the trend. The fault named is the closest known pattern, not a confirmed cause.",
+    "evidence": "Evidence",
+    "evidenceNights": "The last nights as the detector saw them when the alert opened.",
+    "evidence3h": "The last 3 hours as the detector saw them when the alert opened.",
+    "noEvidence": "No evidence was frozen for this alert.",
+    "cardState": {
+      "ticketed": "Work order {code}",
+      "waiting": "Waiting for approval"
+    },
+    "cardMeta": "First seen {ago} ago · {kind} · Times seen: {n}",
+    "pipeline": {
+      "title": "From sensor to technician",
+      "at": "at {time}",
+      "waiting": "Waiting",
+      "detected": "Detected",
+      "diagnosed": "Diagnosed",
+      "parts": "Parts",
+      "work_order": "Work order",
+      "dispatched": "Dispatched",
+      "resolved": "Resolved"
+    },
+    "diagnosis": {
+      "title": "Diagnosis",
+      "pending": "Writing the diagnosis…",
+      "causes": "Likely causes",
+      "steps": "Inspection steps",
+      "safety": "Safety:",
+      "disclaimerAi": "Written by the AI model from the evidence and checked by the server. Parts come from the pattern, never from the model.",
+      "disclaimerRules": "Written from the rule templates for this pattern. Parts come from the pattern.",
+      "pattern": {
+        "bearing_wear": "Bearing wear",
+        "low_refrigerant": "Low refrigerant",
+        "condenser_fouling": "Dirty condenser",
+        "electrical_overload": "Electrical overload",
+        "clogged_filter": "Clogged filter",
+        "belt_slip": "Belt slipping",
+        "drain_blocked": "Blocked drain",
+        "pump_seal_leak": "Pump seal leak",
+        "hidden_leak": "Hidden water leak",
+        "running_off_hours": "Left running after hours",
+        "leak_rope_wet": "Water on the floor"
+      }
+    },
+    "timeline": {
+      "title": "Timeline",
+      "opened": "Detected",
+      "escalated": "Got worse",
+      "cleared": "Cleared",
+      "diagnosed": "Diagnosed",
+      "work_order_prepared": "Work order prepared",
+      "approved": "Approved",
+      "work_order_created": "Work order created",
+      "dispatched_autopilot": "Dispatched by autopilot",
+      "acknowledged": "Acknowledged",
+      "dismissed": "Dismissed",
+      "resolved": "Resolved"
+    },
+    "wo": {
+      "title": "Work order",
+      "noTech": "no technician free",
+      "reserved": "{n} reserved",
+      "technician": "Technician:",
+      "inStock": "{n} in stock",
+      "short": "{n} to order",
+      "preparing": "Preparing the work order…",
+      "reason": "Why dismiss it?",
+      "confirmDismiss": "Dismiss the alert",
+      "create": "Create work order",
+      "approve": "Approve and dispatch",
+      "ack": "Acknowledge",
+      "dismiss": "Dismiss with a reason"
+    },
+    "autonomy": {
+      "title": "Work orders",
+      "ADVISORY": "Advisory",
+      "ASSISTED": "Assisted",
+      "AUTOPILOT": "Autopilot",
+      "ADVISORY_hint": "Only tells you; a person creates the work order.",
+      "ASSISTED_hint": "Prepares the work order; a person presses Approve and dispatch.",
+      "AUTOPILOT_hint": "Dispatches critical machine alerts on its own; waste and the rest wait for a person."
+    },
+    "notify": {
+      "on": "Desktop notifications on",
+      "blocked": "Notifications blocked in the browser",
+      "turnOn": "Turn on desktop notifications"
+    },
+    "toast": {
+      "title": "New alert",
+      "open": "Open the alert",
+      "mute": "🔇 Stop the sound"
+    }
+  },
+  "copilot": {
+    "title": "Ask Field-Ops",
+    "intro": "Ask about tickets, deadlines, stock, technicians and machines. Changes only happen after you confirm.",
+    "s1": "What is at risk and why did Chiller 1 get worse?",
+    "s2": "Which parts are low on stock?",
+    "s3": "How much are we wasting at night?",
+    "ran": "ran:",
+    "thinking": "Looking it up…",
+    "placeholder": "Ask about tickets, stock, machines…",
+    "ask": "Ask",
+    "confirm": "Confirm",
+    "reassigned": "{code} moved to {tech}.",
+    "drafted": "Purchase request {code} drafted."
   }
 }

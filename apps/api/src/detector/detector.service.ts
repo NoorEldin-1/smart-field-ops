@@ -1,3 +1,4 @@
+import { siteKind } from "../simulator/load-profile";
 import { Injectable, Logger } from "@nestjs/common";
 import { Interval } from "@nestjs/schedule";
 import { Prisma } from "@prisma/client";
@@ -38,6 +39,11 @@ export class DetectorService {
   private busy = false;
   private sink: FindingsSink | null = null;
   lastRunAt: Date | null = null;
+
+  /** Usual value for a sensor at a moment (hour of day and kind of day), once learned. */
+  usual(sensorId: string, at: number): Baseline | null {
+    return this.baselines.get(sensorId)?.get(slotOf(at)) ?? null;
+  }
   lastFindings = new Map<string, Finding[]>();
 
   constructor(
@@ -108,7 +114,7 @@ export class DetectorService {
     };
 
     const [assets, raw, aggs] = await Promise.all([
-      this.prisma.asset.findMany({ include: { sensors: true } }),
+      this.prisma.asset.findMany({ include: { sensors: true, site: { select: { code: true, serverRoom: true } } } }),
       this.prisma.reading.findMany({
         where: { at: { gt: new Date(t - 15 * 60_000), lte: now } },
         select: { sensorId: true, at: true, value: true, quality: true },
@@ -153,7 +159,7 @@ export class DetectorService {
             const sig = asset.sensors.find((s) => s.id === h.sensorId)!.signal;
             (bySignal[sig] ??= []).push({ at: h.bucket.getTime(), avg: h.avg });
           }
-          this.waste.set(asset.id, { at: t, findings: wasteFindings(type, win.rating, bySignal, night, t) });
+          this.waste.set(asset.id, { at: t, findings: wasteFindings(type, win.rating, bySignal, night, t, siteKind(asset.site.serverRoom, asset.servesServerRoom, asset.site.code)) });
         }
         findings.push(...this.waste.get(asset.id)!.findings);
       }

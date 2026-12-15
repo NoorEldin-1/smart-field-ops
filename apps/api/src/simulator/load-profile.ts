@@ -48,3 +48,8 @@ export function load(kind: SiteKind, at: Date): number {
   const base = dk === "WORK" ? 0.12 : 0.1;
   return Math.min(1.05, base + open * (0.62 + 0.28 * h));
 }
+
+export function siteKind(siteServerRoom: boolean, servesServerRoom: boolean, siteCode: string): SiteKind {
+  if (servesServerRoom || siteServerRoom) return "serverRoom";
+  return siteCode === "DRC" ? "residential" : "office";
+}

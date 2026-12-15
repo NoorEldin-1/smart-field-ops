@@ -1,5 +1,5 @@
 import { ASSET_TEMPLATES, AssetType, resolveTwin } from "@sfo/shared";
-import { riyadh } from "../simulator/load-profile";
+import { load, riyadh, SiteKind } from "../simulator/load-profile";
 import { Finding } from "./types";
 
 /**
@@ -71,11 +71,17 @@ export function offHours(aggs: { at: number; avg: number }[], usualNightKw: numb
   return res;
 }
 
-/** The usual night power of a meter: its commissioning profile at night-time load. */
-export function usualNightKw(rating: Record<string, number>): number {
+/** 02:00 Riyadh on a working day: the reference moment for the usual night load. */
+const NIGHT_REF = new Date("2026-12-14T23:00:00Z");
+
+/**
+ * The usual night power of a meter: its commissioning profile at the night-time load of what it feeds.
+ * A meter on a server room runs all night by design, so its usual night is high and only a rise above it counts.
+ */
+export function usualNightKw(rating: Record<string, number>, kind: SiteKind = "office"): number {
   const sig = ASSET_TEMPLATES.POWER_METER.signals.find((s) => s.key === "power")!;
   const t = resolveTwin(sig, rating);
-  return t.base + t.perLoad * 0.12;
+  return t.base + t.perLoad * load(kind, NIGHT_REF);
 }
 
 export function wasteFindings(
@@ -84,6 +90,7 @@ export function wasteFindings(
   aggsBySignal: Record<string, { at: number; avg: number }[]>,
   cfg: NightConfig,
   now: number,
+  kind: SiteKind = "office",
 ): Finding[] {
   if (type === "WATER_METER") {
     const w = hiddenLeak(aggsBySignal.flow ?? [], rating.flowRangeLmin, cfg, now);
@@ -96,7 +103,7 @@ export function wasteFindings(
     }];
   }
   if (type === "POWER_METER") {
-    const usual = usualNightKw(rating);
+    const usual = usualNightKw(rating, kind);
     const w = offHours(aggsBySignal.power ?? [], usual, cfg, now);
     if (w.nightsHit < cfg.needed || w.kwhPerNight == null) return [];
     return [{

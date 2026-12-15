@@ -6,7 +6,7 @@ import { IngestService } from "../assets/ingest.service";
 import { EventsService } from "../events/events.service";
 import { PrismaService } from "../prisma.service";
 import { FAULTS, progress, RAMPS } from "./faults";
-import { SiteKind } from "./load-profile";
+import { SiteKind, siteKind } from "./load-profile";
 import { ActiveFault, TwinAsset, twinReadings } from "./twin";
 
 export const simulatorEnabled = () => process.env.SIMULATOR !== "off";
@@ -210,7 +210,5 @@ export class SimulatorService implements OnApplicationBootstrap, OnModuleDestroy
   }
 }
 
-export function siteKind(siteServerRoom: boolean, servesServerRoom: boolean, siteCode: string): SiteKind {
-  if (servesServerRoom || siteServerRoom) return "serverRoom";
-  return siteCode === "DRC" ? "residential" : "office";
-}
+
+export { siteKind };

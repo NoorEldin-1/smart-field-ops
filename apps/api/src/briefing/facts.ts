@@ -9,6 +9,7 @@ export interface BriefingFacts {
   openAlerts?: number;
   worstAsset?: { tag: string; name: string; nameAr: string; health: number } | null;
   wasteSarPerDay?: number;
+  alertsWaiting?: { code: string; tag: string; titleEn: string; titleAr: string; severity: string }[];
 }
 
 /** Every number in the text must exist in the facts; otherwise the template is used. */

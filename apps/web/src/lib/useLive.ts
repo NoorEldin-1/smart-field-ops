@@ -7,6 +7,11 @@ const KEYS: Record<string, string[]> = {
   "ticket.created": ["/tickets", "/stats", "/briefing", "/store", "/technicians", "/dispatch", "/purchase-requests"],
   "ticket.updated": ["/tickets", "/stats", "/briefing", "/store", "/technicians", "/dispatch", "/purchase-requests"],
   "stock.changed": ["/store", "/purchase-requests", "/briefing", "/stats"],
+  "alert.opened": ["/alerts", "/assets", "/briefing"],
+  "alert.updated": ["/alerts", "/assets", "/briefing", "/tickets"],
+  "asset.updated": ["/assets"],
+  // Readings arrive every 5 s; pages that draw them listen through onEvent, nothing is refetched.
+  "reading.batch": [],
 };
 
 /** One EventSource per page; revalidates SWR keys by event type, reconnects with backoff. */

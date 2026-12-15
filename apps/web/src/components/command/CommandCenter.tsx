@@ -11,6 +11,8 @@ import { Bar, CountUp, Empty, SkeletonRows, Spark, TypeIn, useNow } from "../ui/
 import { LiveTag, SourceBadge, StatusTag } from "../ui/Tags";
 import { useOpenTicket } from "../tickets/TicketDrawer";
 import { siteName, Thumb } from "../tickets/TicketRow";
+import type { AlertCardDto } from "@/lib/pulse";
+import { useOpenAlert } from "../alerts/AlertDrawer";
 import { Hero } from "./Hero";
 
 export function CommandCenter() {
@@ -27,6 +29,9 @@ export function CommandCenter() {
   const { data: parts } = useSWR<StockPart[]>("/store/parts");
   const { data: techs } = useSWR<Technician[]>("/technicians");
   const { data: sites } = useSWR<Site[]>("/sites");
+  const { data: alerts } = useSWR<AlertCardDto[]>("/alerts?state=active");
+  const openAlert = useOpenAlert();
+  const heroAlerts = (alerts ?? []).filter((a) => !a.ticket && a.kind !== "SENSOR");
 
   const active = tickets ?? [];
   const hour = Number(new Intl.DateTimeFormat("en", { hour: "numeric", hour12: false, timeZone: "Asia/Riyadh" }).format(now));
@@ -80,7 +85,7 @@ export function CommandCenter() {
         </div>
       </div>
 
-      <Hero tickets={active} onOpen={open}>
+      <Hero tickets={active} alerts={heroAlerts} onOpen={open} onOpenAlert={openAlert}>
         <div className="float brief">
           <div className="row between">
             <div className="row">
@@ -105,7 +110,15 @@ export function CommandCenter() {
           <div className="grid" style={{ gap: 8, marginTop: 8 }}>
             {brief && brief.needs.length === 0 && <div className="small muted">{t("noNeeds")}</div>}
             {brief?.needs.slice(0, 3).map((n, i) =>
-              n.kind === "sla" ? (
+              n.kind === "alert" ? (
+                <button key={i} type="button" className="need crit" onClick={() => openAlert(n.code)} style={{ textAlign: "start", border: 0, cursor: "pointer" }}>
+                  <span>♥</span>
+                  <div>
+                    <b>{t("needAlert", { tag: n.tag, title: n.title })}</b>
+                    <div className="muted">{t("needAlertSub")}</div>
+                  </div>
+                </button>
+              ) : n.kind === "sla" ? (
                 <button key={i} type="button" className="need crit" onClick={() => open(n.code)} style={{ textAlign: "start", border: 0, cursor: "pointer" }}>
                   <span>●</span>
                   <div>

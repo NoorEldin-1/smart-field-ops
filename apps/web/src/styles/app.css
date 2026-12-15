@@ -39,3 +39,15 @@ textarea.bare-area{width:100%;border:0;background:none;outline:0;font:inherit;re
 .drop-actions .tile:disabled{opacity:.45;cursor:not-allowed}
 .voice-preview{width:100%;margin-top:10px;height:40px}
 @media (max-width:640px){.drop-empty .drop-actions{grid-template-columns:1fr}}
+
+/* Asset Pulse */
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.kpi-n{font-size:28px;margin-top:6px}
+.asset-top{grid-template-columns:4fr 8fr}
+.alert-cols{grid-template-columns:5fr 7fr}
+.alert-card{display:block;width:100%;font:inherit;color:inherit}
+@media (max-width:1100px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.asset-top,.alert-cols{grid-template-columns:1fr}}
+/* Off-screen panels must not widen the page (RTL slides them left) or show in full-page captures. */
+html,body{overflow-x:clip}
+.toast:not(.on){visibility:hidden;transition:transform .45s,visibility 0s .45s}

@@ -7,7 +7,7 @@ import { limitLevel } from "./limits";
 import { trend } from "./trend";
 import { NOW, windowOf } from "./sim-window";
 import { Baseline } from "./types";
-import { hiddenLeak, offHours, usualNightKw } from "./waste";
+import { hiddenLeak, offHours, usualNightKw, wasteFindings } from "./waste";
 
 const pts = (vals: number[]) => vals.map((value) => ({ value }));
 const vib = { warnHigh: 4.5, critHigh: 7.1 };
@@ -116,5 +116,14 @@ describe("night waste", () => {
     const w = offHours(nights([usual * 1.5, usual * 1.5, usual], now), usual, cfg, now);
     expect(w.nightsHit).toBe(2);
     expect(w.kwhPerNight).toBe(Math.round(usual * 0.5 * 12));
+  });
+  it("a meter feeding a server room is not waste for running all night", () => {
+    const rating = { powerKw: 160 };
+    const serverNight = usualNightKw(rating, "serverRoom");
+    expect(serverNight).toBeGreaterThan(usualNightKw(rating) * 1.25);
+    const power = nights([serverNight, serverNight, serverNight], now);
+    expect(wasteFindings("POWER_METER", rating, { power }, cfg, now, "serverRoom")).toEqual([]);
+    const hot = nights([serverNight * 1.4, serverNight * 1.4, serverNight * 1.4], now);
+    expect(wasteFindings("POWER_METER", rating, { power: hot }, cfg, now, "serverRoom")).toHaveLength(1);
   });
 });

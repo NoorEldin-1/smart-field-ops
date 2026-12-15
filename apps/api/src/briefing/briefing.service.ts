@@ -45,6 +45,10 @@ export class BriefingService {
       openAlerts: machine.length,
       worstAsset: worst ? { tag: worst.tag, name: worst.nameEn, nameAr: worst.nameAr, health: worst.healthScore as number } : null,
       wasteSarPerDay: Math.round(waste),
+      alertsWaiting: machine
+        .filter((a) => !a.ticketId && a.kind === "MACHINE" && (a.severity === "CRITICAL" || a.severity === "HIGH"))
+        .slice(0, 2)
+        .map((a) => ({ code: a.code, tag: a.asset.tag, titleEn: a.titleEn, titleAr: a.titleAr, severity: a.severity })),
       criticalOpen: active.filter((t) => t.priority === "CRITICAL").length,
       activeTickets: active.length,
       atRisk: waiting
@@ -75,6 +79,7 @@ export class BriefingService {
       this.log.warn(`briefing fell back to template: ${e}`);
     }
     const needs = [
+      ...(facts.alertsWaiting ?? []).map((a) => ({ kind: "alert", code: a.code, tag: a.tag, title: lang === "ar" ? a.titleAr : a.titleEn })),
       ...facts.atRisk.filter((r) => r.minutesLeft <= 15).map((r) => ({ kind: "sla", code: r.code, minutesLeft: r.minutesLeft })),
       ...facts.shortfalls.map((s) => ({ kind: "buy", sku: s.sku, name: lang === "ar" ? s.nameAr : s.name, qty: s.qty })),
       ...(facts.needsReview ? [{ kind: "review", count: facts.needsReview }] : []),
