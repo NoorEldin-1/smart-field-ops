@@ -8,6 +8,7 @@ from typing import Literal
 import anthropic
 from pydantic import BaseModel, Field
 
+from app.media import IMAGE_TYPES, PDF_TYPE
 from app.providers.base import NotAvailable
 
 log = logging.getLogger("ai.claude")
@@ -94,15 +95,14 @@ class ClaudeProvider:
     def __init__(self) -> None:
         self.client = anthropic.AsyncAnthropic(timeout=40.0, max_retries=1)
 
-    async def triage(self, *, text: str, language: str, photo: bytes | None, photo_type: str | None, site: str) -> dict:
+    async def triage(self, *, text: str, language: str, media: list, site: str) -> dict:
         content: list[dict] = []
-        if photo and photo_type in ("image/jpeg", "image/png", "image/webp", "image/gif"):
-            content.append(
-                {
-                    "type": "image",
-                    "source": {"type": "base64", "media_type": photo_type, "data": base64.b64encode(photo).decode()},
-                }
-            )
+        for m in media:
+            b64 = base64.b64encode(m.data).decode()
+            if m.type in IMAGE_TYPES:
+                content.append({"type": "image", "source": {"type": "base64", "media_type": m.type, "data": b64}})
+            elif m.type == PDF_TYPE:
+                content.append({"type": "document", "source": {"type": "base64", "media_type": PDF_TYPE, "data": b64}})
         hint = "" if language in ("", "auto") else f"The reporter chose the language: {language}.\n"
         content.append(
             {"type": "text", "text": f"Site: {site}\n{hint}Report words:\n{text or '(no words, photo only)'}"}
