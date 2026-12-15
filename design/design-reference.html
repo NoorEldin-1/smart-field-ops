@@ -304,15 +304,27 @@ html{scrollbar-color:#7F8A7A var(--canvas)}
 /* ---------- fixes ---------- */
 .field .dd-val{display:inline;font-size:14px;color:var(--ink)}
 .drawer{visibility:hidden}.drawer.on{visibility:visible}
-/* ---------- canvas background: soft light + isometric drafting grid + grain ---------- */
-body{background-color:#A4AE9C;background-image:
- radial-gradient(1100px 700px at 8% -10%,rgba(236,240,226,.55),transparent 60%),
- radial-gradient(900px 700px at 105% 15%,rgba(140,170,160,.45),transparent 60%),
- radial-gradient(1200px 800px at 50% 120%,rgba(120,138,112,.55),transparent 65%),
- url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='32.33' viewBox='0 0 56 32.33'%3E%3Cpath d='M0 0 L56 32.33 M56 0 L0 32.33 M28 0 V32.33' stroke='%23ffffff' stroke-opacity='.10' stroke-width='.7' fill='none'/%3E%3C/svg%3E"),
- url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0 0.12 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
- background-attachment:fixed;background-size:auto,auto,auto,56px 32.33px,160px 160px}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at center,transparent 55%,rgba(40,52,40,.18))}
+/* ---------- canvas background: warm stone with soft colour fields ---------- */
+:root{--canvas:#EDEAE3}
+body{background-color:#EDEAE3;background-image:
+ radial-gradient(760px 560px at 4% 8%,rgba(160,184,150,.60),transparent 65%),
+ radial-gradient(700px 540px at 98% 6%,rgba(140,186,180,.55),transparent 65%),
+ radial-gradient(820px 620px at 82% 104%,rgba(214,192,150,.55),transparent 65%),
+ radial-gradient(640px 520px at 30% 70%,rgba(175,196,170,.35),transparent 70%);
+ background-attachment:fixed}
+
+/* ---------- light glassmorphism ---------- */
+:root{--glass:rgba(252,251,248,.58);--glass-strong:rgba(252,251,248,.78);--glass-edge:rgba(255,255,255,.75);--glass-line:rgba(29,35,31,.07)}
+.app{background:rgba(246,245,240,.52);-webkit-backdrop-filter:blur(28px) saturate(140%);backdrop-filter:blur(28px) saturate(140%);border:1px solid var(--glass-edge);box-shadow:0 30px 70px -35px rgba(40,50,40,.35),inset 0 1px 0 rgba(255,255,255,.8)}
+.card,.pub-card,.pub-site,.nav,.pill,.round,.seg,.dd-pill>.dd-btn,.search{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-color:var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-edge),0 1px 0 rgba(29,35,31,.03),0 10px 30px -18px rgba(29,35,31,.25)}
+.pill.dark{background:var(--ink)}
+.hero{background:rgba(241,242,236,.55);border-color:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.float,.dd-menu,.toast,.copilot{background:var(--glass-strong);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border-color:var(--glass-edge)}
+.drawer{background:rgba(240,240,234,.82);-webkit-backdrop-filter:blur(30px) saturate(150%);backdrop-filter:blur(30px) saturate(150%);border:1px solid var(--glass-edge)}
+.scrim{background:rgba(29,35,31,.22);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.field,.tile,.voice,.choice button,.rec{background:rgba(255,255,255,.55)}
+.field:focus-within{background:rgba(255,255,255,.9)}
+.nav button[aria-current=page]{background:rgba(255,255,255,.85)}
 </style>
 </head>
 <body>
