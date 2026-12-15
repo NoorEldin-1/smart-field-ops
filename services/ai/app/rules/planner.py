@@ -18,9 +18,12 @@ RULES: list[tuple[str, re.Pattern]] = [
     ("list_tickets", re.compile(r"open tickets|tickets|requests|بلاغات|طلبات|تذاكر", re.IGNORECASE)),
     ("draft_purchase", re.compile(r"order more|purchase|buy|reorder|اطلب|شراء|اشتر", re.IGNORECASE)),
 ]
-REASSIGN = re.compile(r"reassign|\bgive\b|\bmove\b|أعد إسناد|حوّل|\bحول\b", re.IGNORECASE)
+REASSIGN = re.compile(
+    r"reassign|\bgive\b|\bmove\b|أعد إسناد|حوّل|\bحول\b|انقل|\bنقل\b|اسند|أسند|اعطي|أعطي", re.IGNORECASE
+)
 # "... to Yusuf" / "... إلى يوسف": the first word after it names the technician.
-TO_TECH = re.compile(r"(?:\bto|إلى|الى)\s+([^\s,.?!؟،]+)", re.IGNORECASE)
+# Arabic also writes "to" as a prefix: "لخالد" / "لـ خالد".
+TO_TECH = re.compile(r"(?:\bto\s+|إلى\s+|الى\s+|(?:^|\s)لـ?\s*)([^\s,.?!؟،]+)", re.IGNORECASE)
 WORSE = re.compile(r"worse|health|condition|status of|how is|why did|ساء|حالة|صحة|تدهور", re.IGNORECASE)
 
 
