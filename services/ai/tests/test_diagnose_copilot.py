@@ -85,7 +85,10 @@ def test_planner_maps_the_demo_question():
 
 def test_planner_arabic_and_ticket():
     assert [c["name"] for c in plan("كم المخزون من القطع؟", TOOLS)] == ["stock"]
-    assert plan("reassign TKT-2026-042 to Omar", TOOLS)[0] == {"name": "reassign_ticket", "args": {"code": "TKT-2026-042"}}
+    assert plan("reassign TKT-2026-042 to Omar", TOOLS)[0] == {
+        "name": "reassign_ticket",
+        "args": {"code": "TKT-2026-042"},
+    }
 
 
 def test_copilot_rules_route(client):
