@@ -60,6 +60,15 @@ it("reassigns only after confirmation and logs who asked", async () => {
   await http().post(`/copilot/confirm/${res.body.actions[0].id}`).send({}).expect(404);
 });
 
+it("says the ticket is already with that technician instead of 'nobody available'", async () => {
+  const code = await newTicket();
+  const t = await prisma.ticket.findUniqueOrThrow({ where: { code }, include: { technician: true } });
+  fakeAi.copilotCalls = [{ name: "reassign_ticket", args: { code, technician: t.technician!.name } }];
+  const res = await http().post("/copilot").send({ message: `move ${code} to ${t.technician!.name}` }).expect(201);
+  expect(res.body.actions).toHaveLength(0);
+  expect(res.body.calls[0].result.error).toMatch(/already assigned/);
+});
+
 it("rejects bad input", async () => {
   await http().post("/copilot").send({ message: "" }).expect(400);
   await http().post("/copilot/confirm/nope").send({}).expect(404);

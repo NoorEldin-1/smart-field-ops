@@ -156,10 +156,14 @@ export async function prepareAction(db: Db, name: string, args: ToolArgs): Promi
     const t = await db.ticket.findUnique({ where: { code: (args.code ?? "").toUpperCase() }, include: { technician: true } });
     if (!t) throw new NotFoundException(`No ticket ${args.code ?? ""}`);
     if (!ACTIVE_TICKETS.includes(t.status as (typeof ACTIVE_TICKETS)[number])) throw new BadRequestException(`${t.code} is not active`);
-    const techs = (await db.technician.findMany()).filter((x) => x.id !== t.technicianId);
+    const all = await db.technician.findMany();
+    const techs = all.filter((x) => x.id !== t.technicianId);
     const wanted = args.technician?.trim();
+    const matches = (x: { name: string; nameAr: string }) => !!wanted && (x.name.toLowerCase().includes(wanted.toLowerCase()) || x.nameAr.includes(wanted));
+    if (t.technician && matches(t.technician) && !techs.some(matches))
+      throw new BadRequestException(`${t.code} is already assigned to ${t.technician.name}`);
     const tech = wanted
-      ? techs.find((x) => x.name.toLowerCase().includes(wanted.toLowerCase()) || x.nameAr.includes(wanted))
+      ? techs.find(matches)
       : selectTechnician(t.category as Trade, t.siteId, techs, await openCounts(db));
     if (!tech) throw new BadRequestException("No other technician is available");
     return {

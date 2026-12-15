@@ -130,3 +130,19 @@ def test_copilot_keeps_an_action_the_model_missed(monkeypatch):
     tools = [{"name": "ticket", "args": ["code"]}, {"name": "reassign_ticket", "args": ["code", "technician"]}]
     body = TestClient(app).post("/copilot", json={"message": "انقل TKT-2026-003 لخالد", "tools": tools}).json()
     assert body["calls"][0]["name"] == "reassign_ticket"
+
+
+def test_copilot_adds_read_tools_the_model_skipped(monkeypatch):
+    from app.routes.copilot import AiPlan, Call
+
+    class Narrow:
+        name = "ai"
+
+        async def structured(self, **_):
+            return AiPlan(calls=[Call(name="technician_load", args={})])
+
+    monkeypatch.setattr("app.routes.copilot.get_provider", lambda: Narrow())
+    tools = [{"name": n, "args": []} for n in ("technician_load", "list_tickets", "sla_risk")]
+    body = TestClient(app).post("/copilot", json={"message": "إيه أكتر بلاغ خطير دلوقتي؟", "tools": tools}).json()
+    names = [c["name"] for c in body["calls"]]
+    assert names[0] == "technician_load" and "list_tickets" in names
