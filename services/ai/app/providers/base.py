@@ -15,6 +15,8 @@ class AiProvider(Protocol):
 
     async def write(self, *, system: str, prompt: str, max_tokens: int = 400) -> str: ...
 
+    async def structured(self, *, system: str, prompt: str, schema: type, max_tokens: int = 1500) -> object: ...
+
 
 class SpeechProvider(Protocol):
     name: str

@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS: Record<string, number | string | boolean> = {
   "waste.nightStart": "01:00",
   "waste.nightEnd": "04:00",
   "waste.nightsNeeded": 2,
+  "autonomy.level": "ASSISTED",
 };
 
 export const SETTING_LIMITS: Record<string, { min: number; max: number }> = {

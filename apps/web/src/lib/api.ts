@@ -123,6 +123,7 @@ export interface Briefing {
     | { kind: "sla"; code: string; minutesLeft: number }
     | { kind: "buy"; sku: string; name: string; qty: number }
     | { kind: "review"; count: number }
+    | { kind: "alert"; code: string; tag: string; title: string }
   )[];
   facts: { activeTickets: number; criticalOpen: number; breached: number };
 }

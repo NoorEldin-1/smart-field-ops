@@ -1,0 +1,45 @@
+name: backup-restore-test
+# Monthly proof that a backup restores: seed a database, back it up with ops/backup/backup.sh,
+# restore it into an empty database with restore.sh, and check the seed counts.
+on:
+  schedule: [{ cron: "0 3 1 * *" }]
+  workflow_dispatch:
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: source }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      SOURCE_URL: postgresql://postgres:postgres@localhost:5432/source
+      TARGET_URL: postgresql://postgres:postgres@localhost:5432/target
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @sfo/shared build
+      - name: Seed the source database
+        env: { DATABASE_URL: "${{ env.SOURCE_URL }}" }
+        run: pnpm --filter api exec prisma migrate deploy && pnpm --filter api seed
+      - name: Back up (postgres:16 tools, same major as the server)
+        run: |
+          docker run --rm --network host -v "$PWD:/w" -w /w -e DATABASE_URL="$SOURCE_URL" -e BACKUP_DIR=/w/backups \
+            postgres:16 bash ops/backup/backup.sh
+      - name: Restore the latest backup into an empty database
+        run: |
+          docker run --rm --network host -e PGPASSWORD=postgres postgres:16 createdb -h localhost -U postgres target
+          docker run --rm --network host -v "$PWD:/w" -w /w -e DATABASE_URL="$TARGET_URL" -e BACKUP_DIR=/w/backups \
+            postgres:16 bash ops/backup/restore.sh latest
+      - name: The restored data matches the seed
+        run: |
+          q() { docker run --rm --network host postgres:16 psql "$TARGET_URL" -tAc "$1"; }
+          test "$(q 'SELECT count(*) FROM "Asset"')" = 20
+          test "$(q 'SELECT count(*) FROM "Sensor"')" = 93
+          test "$(q 'SELECT count(*) FROM "Part"')" = 38
+          echo "restore verified"

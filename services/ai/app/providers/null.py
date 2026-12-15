@@ -10,6 +10,9 @@ class NullProvider:
     async def write(self, **_: object) -> str:
         raise NotAvailable("no AI key")
 
+    async def structured(self, **_: object):
+        raise NotAvailable("no AI key")
+
 
 class NullSpeech:
     name = "off"

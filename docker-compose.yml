@@ -23,6 +23,7 @@ services:
       AI_URL: http://ai:8000
       DEMO_MODE: ${DEMO_MODE:-true}
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      INGEST_API_KEY: ${INGEST_API_KEY:-}
     volumes: [uploads:/app/apps/api/uploads]
     ports: ["4000:4000"]
     depends_on:

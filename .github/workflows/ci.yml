@@ -38,3 +38,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node apps/web/scripts/check-i18n.mjs
+  audit-node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pnpm audit --prod --audit-level=high
+  audit-python:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: services/ai } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv export --frozen --no-dev --no-hashes --format requirements-txt > /tmp/req.txt
+      - run: uvx pip-audit -r /tmp/req.txt --strict

@@ -1,10 +1,8 @@
 import { Body, Controller, Get, NotFoundException, Param, Post, UploadedFiles, UseGuards, UseInterceptors } from "@nestjs/common";
 import { PrismaService } from "../prisma.service";
-import { reportFiles } from "../reports/reports.controller";
+import { Files, reportFiles } from "../reports/reports.controller";
 import { ReportsService } from "../reports/reports.service";
 import { RateLimitGuard } from "./rate-limit.guard";
-
-type Files = { photo?: Express.Multer.File[]; audio?: Express.Multer.File[] };
 
 @Controller("public")
 export class PublicIntakeController {
@@ -34,6 +32,7 @@ export class PublicIntakeController {
       danger: body.danger === "true",
       photo: files?.photo?.[0],
       audio: files?.audio?.[0],
+      files: files?.files,
       source: "PUBLIC",
     });
     return { code: t.code, trackingToken: t.trackingToken, priority: t.priority, category: t.category, titleEn: t.titleEn, titleAr: t.titleAr };

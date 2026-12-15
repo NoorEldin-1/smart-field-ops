@@ -593,5 +593,38 @@
       "جبس",
       "kisame"
     ]
+  },
+  {
+    "sku": "HV-COIL-CLN",
+    "nameEn": "Coil Cleaner Spray",
+    "nameAr": "بخاخ تنظيف ملف المكثف",
+    "category": "HVAC",
+    "onShelf": 12,
+    "location": "WH1-Aisle22-ShelfD",
+    "unitPrice": 38,
+    "keywords": [
+      "coil cleaner",
+      "condenser",
+      "coil",
+      "منظف",
+      "مكثف"
+    ]
+  },
+  {
+    "sku": "PL-SEAL-32",
+    "nameEn": "Pump Mechanical Seal 32mm",
+    "nameAr": "مانع تسرب ميكانيكي للمضخة 32 مم",
+    "category": "PLUMBING",
+    "onShelf": 2,
+    "location": "WH1-Aisle33-ShelfA",
+    "unitPrice": 410,
+    "keywords": [
+      "mechanical seal",
+      "pump seal",
+      "seal",
+      "مانع تسرب",
+      "سيل",
+      "32mm"
+    ]
   }
 ]

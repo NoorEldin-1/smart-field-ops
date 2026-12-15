@@ -1,5 +1,6 @@
 import { Controller, Get, Injectable, Logger, Query } from "@nestjs/common";
 import { PrismaService } from "../prisma.service";
+import { SettingsService } from "../settings/settings.service";
 import { AiClient } from "../triage/ai-client";
 import { BriefingFacts, numbersAllowed, templateBriefing, templateBriefingAr } from "./facts";
 
@@ -11,6 +12,7 @@ export class BriefingService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly ai: AiClient,
+    private readonly settings: SettingsService,
   ) {}
 
   async facts(now = new Date()): Promise<BriefingFacts> {
@@ -29,7 +31,24 @@ export class BriefingService {
           e.qty += p.qty - p.reserved;
           shortMap.set(key, e);
         }
+    const alerts = await this.prisma.alert.findMany({ where: { state: { in: ["OPEN", "ACKNOWLEDGED", "TICKETED"] } }, include: { asset: true } });
+    const machine = alerts.filter((a) => a.kind !== "WASTE");
+    const worst = machine.map((a) => a.asset).filter((a) => a.healthScore != null).sort((a, b) => (a.healthScore ?? 100) - (b.healthScore ?? 100))[0];
+    const s = await this.settings.all();
+    const waste = alerts
+      .filter((a) => a.kind === "WASTE")
+      .reduce((sum, a) => {
+        const f = (a.facts ?? {}) as { m3PerDay?: number; kwhPerNight?: number };
+        return sum + (f.m3PerDay ?? 0) * Number(s["tariff.m3"]) + (f.kwhPerNight ?? 0) * Number(s["tariff.kwh"]);
+      }, 0);
     return {
+      openAlerts: machine.length,
+      worstAsset: worst ? { tag: worst.tag, name: worst.nameEn, nameAr: worst.nameAr, health: worst.healthScore as number } : null,
+      wasteSarPerDay: Math.round(waste),
+      alertsWaiting: machine
+        .filter((a) => !a.ticketId && a.kind === "MACHINE" && (a.severity === "CRITICAL" || a.severity === "HIGH"))
+        .slice(0, 2)
+        .map((a) => ({ code: a.code, tag: a.asset.tag, titleEn: a.titleEn, titleAr: a.titleAr, severity: a.severity })),
       criticalOpen: active.filter((t) => t.priority === "CRITICAL").length,
       activeTickets: active.length,
       atRisk: waiting
@@ -60,6 +79,7 @@ export class BriefingService {
       this.log.warn(`briefing fell back to template: ${e}`);
     }
     const needs = [
+      ...(facts.alertsWaiting ?? []).map((a) => ({ kind: "alert", code: a.code, tag: a.tag, title: lang === "ar" ? a.titleAr : a.titleEn })),
       ...facts.atRisk.filter((r) => r.minutesLeft <= 15).map((r) => ({ kind: "sla", code: r.code, minutesLeft: r.minutesLeft })),
       ...facts.shortfalls.map((s) => ({ kind: "buy", sku: s.sku, name: lang === "ar" ? s.nameAr : s.name, qty: s.qty })),
       ...(facts.needsReview ? [{ kind: "review", count: facts.needsReview }] : []),
