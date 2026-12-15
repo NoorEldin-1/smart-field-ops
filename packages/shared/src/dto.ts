@@ -48,6 +48,7 @@ export interface TicketDto {
   triageReason: string | null;
   photoUrl: string | null;
   audioUrl: string | null;
+  attachments: { url: string; kind: "image" | "audio" | "video" | "document"; name: string; size: number }[];
   originalText: string;
   originalLang: string;
   titleEn: string;
@@ -74,7 +75,8 @@ export type LiveEventType =
   | "stock.changed"
   | "alert.opened"
   | "alert.updated"
-  | "reading.batch";
+  | "reading.batch"
+  | "asset.updated";
 
 export interface LiveEvent {
   type: LiveEventType;

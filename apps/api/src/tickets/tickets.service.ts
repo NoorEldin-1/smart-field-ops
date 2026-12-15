@@ -22,6 +22,7 @@ export interface CreateTicketInput {
   source: TicketSource;
   photoUrl?: string | null;
   audioUrl?: string | null;
+  attachments?: { url: string; kind: string; name: string; size: number }[];
   originalText: string;
   triageMs: number;
   area?: string | null;
@@ -93,6 +94,7 @@ export class TicketsService {
             triageSteps: input.steps ?? Prisma.JsonNull,
             photoUrl: input.photoUrl ?? null,
             audioUrl: input.audioUrl ?? null,
+            attachments: input.attachments?.length ? input.attachments : Prisma.JsonNull,
             originalText: input.originalText,
             originalLang: t.language,
             titleEn: t.titleEn,

@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, Patch, Post, Query } from "@nestjs/common
 import { TICKET_STATUSES, TicketStatus } from "@sfo/shared";
 import { BadRequestException } from "@nestjs/common";
 import { TicketsService } from "./tickets.service";
+import { Correction, parse, Transition } from "../common/validation";
 
 const list = (v?: string) => (v ? v.split(",").filter(Boolean) : undefined);
 
@@ -23,14 +24,14 @@ export class TicketsController {
   }
 
   @Post("tickets/:code/transition")
-  move(@Param("code") code: string, @Body() body: { to: TicketStatus; by?: string }) {
-    if (!TICKET_STATUSES.includes(body.to)) throw new BadRequestException("Unknown status");
-    return this.tickets.transition(code, body.to, body.by ?? "Supervisor");
+  move(@Param("code") code: string, @Body() raw: unknown) {
+    const body = parse(Transition, raw);
+    return this.tickets.transition(code, body.to as TicketStatus, body.by || "Supervisor");
   }
 
   @Patch("tickets/:code/correction")
-  correct(@Param("code") code: string, @Body() body: Parameters<TicketsService["correct"]>[1]) {
-    return this.tickets.correct(code, body);
+  correct(@Param("code") code: string, @Body() raw: unknown) {
+    return this.tickets.correct(code, parse(Correction, raw));
   }
 
   @Get("stats/triage")

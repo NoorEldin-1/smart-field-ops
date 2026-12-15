@@ -138,6 +138,28 @@ function TicketView({ code, onClose }: { code: string; onClose: () => void }) {
               <audio className="audio" controls src={audio} aria-label={tr("drawer.voice")} style={{ marginTop: 0 }} />
             </div>
           )}
+          {t.attachments.length > 0 && (
+            <div className="media-grid mt" style={{ paddingBottom: 0 }} aria-label={tr("drawer.attachments")}>
+              {t.attachments.map((a) => {
+                const src = fileUrl(a.url)!;
+                return (
+                  <a className="media-item" key={a.url} href={src} target="_blank" rel="noreferrer" title={a.name}>
+                    {a.kind === "image" ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={src} alt={a.name} />
+                    ) : a.kind === "video" ? (
+                      <video src={src} controls preload="metadata" playsInline />
+                    ) : (
+                      <span className="media-doc">
+                        <Icon name="file" size={22} />
+                        <span>{a.name}</span>
+                      </span>
+                    )}
+                  </a>
+                );
+              })}
+            </div>
+          )}
           <div className="ai-panel mt">
             <div className="row between">
               <b>

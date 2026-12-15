@@ -70,6 +70,7 @@ model Site {
   serverRoom  Boolean      @default(false)
   technicians Technician[]
   tickets     Ticket[]
+  assets      Asset[]
 }
 
 model Technician {
@@ -120,6 +121,7 @@ model Ticket {
   triageSteps     Json?
   photoUrl        String?
   audioUrl        String?
+  attachments     Json?
   originalText    String
   originalLang    String
   titleEn         String
@@ -143,6 +145,8 @@ model Ticket {
   purchaseRequest PurchaseRequest?
   messages        DispatchMessage[]
   events          TicketEvent[]
+  alert           Alert?
+  feedback        Feedback?
 
   @@index([status, priority])
 }
@@ -176,15 +180,15 @@ model Reservation {
 }
 
 model PurchaseRequest {
-  id         String                @id @default(cuid())
-  code       String                @unique
-  ticketId   String?               @unique
-  ticket     Ticket?               @relation(fields: [ticketId], references: [id], onDelete: SetNull)
-  status     PurchaseStatus        @default(DRAFT)
-  createdAt  DateTime              @default(now())
-  decidedBy  String?
-  decidedAt  DateTime?
-  lines      PurchaseRequestLine[]
+  id        String                @id @default(cuid())
+  code      String                @unique
+  ticketId  String?               @unique
+  ticket    Ticket?               @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  status    PurchaseStatus        @default(DRAFT)
+  createdAt DateTime              @default(now())
+  decidedBy String?
+  decidedAt DateTime?
+  lines     PurchaseRequestLine[]
 }
 
 model PurchaseRequestLine {
@@ -227,4 +231,166 @@ model Setting {
 model Counter {
   key   String @id
   value Int
+}
+
+enum AssetType {
+  CHILLER
+  AHU
+  CRAC
+  PUMP
+  POWER_METER
+  WATER_METER
+  LEAK_ROPE
+}
+
+enum ReadingQuality {
+  GOOD
+  BAD
+}
+
+enum AlertKind {
+  MACHINE
+  WASTE
+  SENSOR
+}
+
+enum AlertState {
+  OPEN
+  ACKNOWLEDGED
+  TICKETED
+  RESOLVED
+  DISMISSED
+  CLEARED
+}
+
+enum FeedbackOutcome {
+  CONFIRMED
+  DIFFERENT_CAUSE
+  FALSE_ALARM
+}
+
+model Asset {
+  id               String      @id @default(cuid())
+  tag              String      @unique
+  type             AssetType
+  nameEn           String
+  nameAr           String
+  area             String
+  criticality      String      @default("NORMAL")
+  servesServerRoom Boolean     @default(false)
+  rating           Json
+  siteId           String
+  site             Site        @relation(fields: [siteId], references: [id])
+  healthScore      Int?
+  healthState      String      @default("UNKNOWN")
+  healthDrivers    Json?
+  healthAt         DateTime?
+  sensors          Sensor[]
+  alerts           Alert[]
+  faults           DemoFault[]
+}
+
+model Sensor {
+  id        String         @id @default(cuid())
+  assetId   String
+  asset     Asset          @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  signal    String
+  warnHigh  Float?
+  critHigh  Float?
+  warnLow   Float?
+  critLow   Float?
+  lastValue Float?
+  lastAt    DateTime?
+  readings  Reading[]
+  aggs      ReadingAgg5m[]
+
+  @@unique([assetId, signal])
+}
+
+model Reading {
+  id       BigInt         @id @default(autoincrement())
+  sensorId String
+  sensor   Sensor         @relation(fields: [sensorId], references: [id], onDelete: Cascade)
+  at       DateTime
+  value    Float
+  quality  ReadingQuality @default(GOOD)
+
+  @@index([sensorId, at])
+  @@index([at])
+}
+
+model ReadingAgg5m {
+  sensorId String
+  sensor   Sensor   @relation(fields: [sensorId], references: [id], onDelete: Cascade)
+  bucket   DateTime
+  avg      Float
+  min      Float
+  max      Float
+  n        Int
+
+  @@id([sensorId, bucket])
+  @@index([bucket])
+}
+
+model Alert {
+  id            String       @id @default(cuid())
+  code          String       @unique
+  kind          AlertKind
+  state         AlertState   @default(OPEN)
+  severity      Priority
+  findingKey    String
+  pattern       String?
+  signal        String?
+  layer         Int
+  evidenceScore Float
+  titleEn       String
+  titleAr       String
+  facts         Json
+  evidence      Json?
+  diagnosis     Json?
+  workOrder     Json?
+  timesSeen     Int          @default(1)
+  openedAt      DateTime     @default(now())
+  lastSeenAt    DateTime     @default(now())
+  closedAt      DateTime?
+  silencedUntil DateTime?
+  assetId       String
+  asset         Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  ticketId      String?      @unique
+  ticket        Ticket?      @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  events        AlertEvent[]
+
+  @@index([assetId, kind, state])
+  @@index([state])
+}
+
+model AlertEvent {
+  id        String   @id @default(cuid())
+  alertId   String
+  alert     Alert    @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  type      String
+  actor     String
+  data      Json?
+  createdAt DateTime @default(now())
+}
+
+model Feedback {
+  id        String          @id @default(cuid())
+  ticketId  String          @unique
+  ticket    Ticket          @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  outcome   FeedbackOutcome
+  note      String?
+  by        String
+  createdAt DateTime        @default(now())
+}
+
+model DemoFault {
+  id          String    @id @default(cuid())
+  assetId     String
+  asset       Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  fault       String
+  rampMinutes Int
+  startedAt   DateTime  @default(now())
+  startedBy   String
+  endedAt     DateTime?
 }

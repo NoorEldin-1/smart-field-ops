@@ -1,10 +1,18 @@
 import { BadGatewayException, Injectable, Logger } from "@nestjs/common";
-import { reconcileCategory, TriageResult } from "@sfo/shared";
+import { checkDiagnosis, Diagnosis, reconcileCategory, TriageResult } from "@sfo/shared";
 
 export interface UploadedBlob {
   buffer: Buffer;
   mimetype: string;
   originalname: string;
+}
+
+export interface DiagnoseInput {
+  asset: { tag: string; type: string; nameEn: string; nameAr: string; site: string; servesServerRoom: boolean };
+  findings: { titleEn: string; layer: number; level: string; pattern?: string | null; signal?: string | null }[];
+  patterns: string[];
+  facts: Record<string, string | number>;
+  lang: "en" | "ar" | "both";
 }
 
 const AI_URL = () => process.env.AI_URL ?? "http://localhost:8000";
@@ -53,6 +61,35 @@ export class AiClient {
 
   async briefing(facts: object): Promise<{ text: string; source: string }> {
     return (await this.post("/briefing", facts, 20_000)) as { text: string; source: string };
+  }
+
+  /** Diagnosis words for an alert. Returns null when the service is down or the answer is not valid. */
+  async diagnose(input: DiagnoseInput): Promise<Diagnosis | null> {
+    try {
+      const raw = await this.post("/diagnose", input, 30_000);
+      const parsed = Diagnosis.safeParse(raw);
+      if (!parsed.success) {
+        this.log.error(`Invalid diagnosis: ${parsed.error.message}`);
+        return null;
+      }
+      const why = checkDiagnosis(parsed.data, input.patterns, input.facts);
+      if (why) {
+        this.log.warn(`Diagnosis rejected (${why})`);
+        return null;
+      }
+      return parsed.data;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Ask Field-Ops plan: which read-only tools or actions answer the question. */
+  async copilot(input: { message: string; history: { role: string; text: string }[]; tools: { name: string; description: string; args: string[] }[] }) {
+    return (await this.post("/copilot", input, 20_000)) as { calls: { name: string; args: Record<string, string> }[]; source: string };
+  }
+
+  async copilotAnswer(input: { message: string; results: object[]; lang: string }) {
+    return (await this.post("/copilot/answer", input, 20_000)) as { text: string; source: string };
   }
 
   async health(): Promise<{ ai: string; speech: string }> {

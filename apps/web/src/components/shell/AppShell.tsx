@@ -4,7 +4,10 @@ import { SWRConfig } from "swr";
 import { fetcher } from "@/lib/api";
 import { useLive } from "@/lib/useLive";
 import { TicketDrawerHost } from "../tickets/TicketDrawer";
+import { AlertDrawerHost } from "../alerts/AlertDrawer";
+import { AlertWatcher } from "../alerts/AlertWatcher";
 import { CommandPalette } from "./CommandPalette";
+import { Copilot } from "./Copilot";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 
@@ -16,6 +19,8 @@ function Live() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [cmdk, setCmdk] = useState(false);
   const close = useCallback(() => setCmdk(false), []);
+  const [ask, setAsk] = useState(false);
+  const closeAsk = useCallback(() => setAsk(false), []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -31,7 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Live />
       <div className="app">
         <Suspense>
-          <Header onSearch={() => setCmdk(true)} />
+          <Header onSearch={() => setCmdk(true)} onAsk={() => setAsk(true)} />
         </Suspense>
         <main>
           <Suspense>{children}</Suspense>
@@ -39,8 +44,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Footer />
       </div>
       <CommandPalette open={cmdk} onClose={close} />
+      <Copilot open={ask} onClose={closeAsk} />
       <Suspense>
         <TicketDrawerHost />
+        <AlertDrawerHost />
+        <AlertWatcher />
       </Suspense>
     </SWRConfig>
   );

@@ -155,8 +155,8 @@ export function ReportPage() {
               <span className="code">{rec.state === "idle" ? "0:00" : fmtSecs(rec.secs)}</span>
             </div>
             <div className="small muted" aria-live="polite">
-              {rec.state === "recording" ? t("recording") : rec.state === "ready" ? t("voiceReady") : rec.state === "blocked" ? t("micBlocked") : null}
-              {rec.state === "blocked" && (
+              {rec.state === "recording" ? t("recording") : rec.state === "ready" ? t("voiceReady") : rec.state === "blocked" ? tr("public.micBlocked") : rec.state === "insecure" ? tr("public.micInsecure") : rec.state === "nomic" ? tr("public.micMissing") : null}
+              {(rec.state === "blocked" || rec.state === "insecure" || rec.state === "nomic") && (
                 <>
                   {" "}
                   <button className="btn ghost sm" onClick={() => audioIn.current?.click()}>

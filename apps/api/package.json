@@ -10,9 +10,12 @@
     "lint": "prisma validate",
     "test": "prisma generate && jest --runInBand",
     "seed": "ts-node --transpile-only prisma/seed.ts",
-    "migrate": "prisma migrate deploy"
+    "migrate": "prisma migrate deploy",
+    "eval:detector": "ts-node --transpile-only scripts/eval-detector.ts"
   },
-  "prisma": { "seed": "ts-node --transpile-only prisma/seed.ts" },
+  "prisma": {
+    "seed": "ts-node --transpile-only prisma/seed.ts"
+  },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
@@ -23,7 +26,7 @@
     "multer": "^1.4.5-lts.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "zod": "^3.24.1"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@nestjs/testing": "^11.0.0",
@@ -45,6 +48,10 @@
     "testEnvironment": "node",
     "rootDir": ".",
     "testRegex": "(src|test)/.*\\.(spec|int-spec)\\.ts$",
-    "moduleFileExtensions": ["ts", "js", "json"]
+    "moduleFileExtensions": [
+      "ts",
+      "js",
+      "json"
+    ]
   }
 }

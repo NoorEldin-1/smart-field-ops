@@ -1,3 +1,4 @@
+import { By, parse } from "../common/validation";
 import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Post, Query } from "@nestjs/common";
 import { EventsService } from "../events/events.service";
 import { PrismaService } from "../prisma.service";
@@ -66,7 +67,8 @@ export class StorehouseController {
   }
 
   @Post("purchase-requests/:code/:decision")
-  async decide(@Param("code") code: string, @Param("decision") decision: string, @Body() body: { by?: string }) {
+  async decide(@Param("code") code: string, @Param("decision") decision: string, @Body() raw: unknown) {
+    const body = parse(By, raw);
     if (!["approve", "reject"].includes(decision)) throw new NotFoundException();
     if (!body.by?.trim()) throw new BadRequestException("Your name is required");
     const pr = await this.prisma.purchaseRequest.findUnique({ where: { code } });
