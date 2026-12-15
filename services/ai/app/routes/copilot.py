@@ -12,11 +12,24 @@ router = APIRouter()
 
 PLAN_SYSTEM = """You plan tool calls for a facilities-management assistant. Pick at most 4 calls from the allowed tools
 that answer the user's question. Use only argument names shown in the tool list. Never invent ticket codes or asset tags:
-copy them from the question. reassign_ticket and draft_purchase only when the user clearly asks for that action."""
+copy them from the question. The question may be in any language or dialect.
+Use reassign_ticket when the user asks to move, transfer, give or assign a ticket to someone (for example
+"move", "give", "انقل", "حوّل", "اعطي", "خلي ... يمسك"), with the ticket code and the technician name as written.
+Use draft_purchase when the user asks to buy or order a part. Otherwise never use these two actions."""
+
+ACTIONS = {"reassign_ticket", "draft_purchase"}
 
 ANSWER_SYSTEM = """You answer a facilities-management supervisor in {language}, in at most 4 short sentences,
 using only the tool results JSON. Lead with what needs action. Use only numbers, codes and names from the results,
-written with Western digits (0-9). Never add a number, a date or a promise. Do not mention yourself or any software."""
+written with Western digits (0-9). Never add a number, a date or a promise. Do not mention yourself or any software.
+Never write a JSON key or a raw status word such as OPEN or CRITICAL; say it in {language} words.
+{names}"""
+
+NAMES = {
+    "Arabic": "Use the Arabic fields (nameAr, siteAr, titleAr) for names, and write any English-only text in Arabic. "
+    "Keep codes such as TKT-2026-001, SKUs and asset tags as they are.",
+    "English": "Use the English fields for names.",
+}
 
 
 class Tool(BaseModel):
@@ -59,6 +72,9 @@ async def copilot(body: PlanIn) -> dict:
     except NotAvailable:
         return fallback
     calls = [c.model_dump() for c in r.calls if c.name in names][:4]
+    # An action the rules clearly recognised wins over a plan that missed it.
+    if any(c["name"] in ACTIONS for c in fallback["calls"]) and not any(c["name"] in ACTIONS for c in calls):
+        return fallback
     upper = body.message.upper()
     # Identifiers must come from the question, never from the model.
     if not calls or any(re.search(r"\d", v) and v.upper() not in upper for c in calls for v in c["args"].values()):
@@ -71,7 +87,7 @@ async def answer(body: AnswerIn) -> dict:
     language = "Arabic" if body.lang == "ar" else "English"
     try:
         text = await get_provider().write(
-            system=ANSWER_SYSTEM.format(language=language),
+            system=ANSWER_SYSTEM.format(language=language, names=NAMES[language]),
             prompt=json.dumps({"question": body.message, "results": body.results}, ensure_ascii=False),
             max_tokens=350,
         )
