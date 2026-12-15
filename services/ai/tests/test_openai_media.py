@@ -91,3 +91,19 @@ def test_route_passes_extra_files_to_the_model(monkeypatch):
     )
     assert r.status_code == 200
     assert seen["types"] == ["image/png", "image/png", "application/pdf"]
+
+
+def test_arabic_briefing_asks_for_arabic_names_and_no_field_names(monkeypatch):
+    seen = {}
+
+    class Spy:
+        name = "ai"
+
+        async def write(self, *, system, prompt, max_tokens=400):
+            seen["system"] = system
+            return "ابدأ بالبلاغ TKT-2026-001."
+
+    monkeypatch.setattr("app.routes.briefing.get_provider", lambda: Spy())
+    r = TestClient(app).post("/briefing", json={"language": "ar", "criticalOpen": 1})
+    assert r.json()["source"] == "ai"
+    assert "nameAr" in seen["system"] and "Arabic" in seen["system"] and "JSON key" in seen["system"]
