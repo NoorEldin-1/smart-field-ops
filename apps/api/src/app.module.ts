@@ -22,6 +22,7 @@ import { StorehouseService } from "./storehouse/storehouse.service";
 import { SlaEscalationJob } from "./tickets/sla-escalation.job";
 import { TicketsController } from "./tickets/tickets.controller";
 import { TicketsService } from "./tickets/tickets.service";
+import { SimulatorService } from "./simulator/simulator.service";
 import { AiClient } from "./triage/ai-client";
 
 @Module({
@@ -34,7 +35,7 @@ import { AiClient } from "./triage/ai-client";
   providers: [
     PrismaService, SettingsService, EventsService, StorehouseService, TicketsService, ReportsService,
     AiClient, LogChannel, BriefingService, HoldExpiryJob, SlaEscalationJob, RateLimitGuard,
-    IngestService, RetentionJob,
+    IngestService, RetentionJob, SimulatorService,
   ],
 })
 export class AppModule {}
