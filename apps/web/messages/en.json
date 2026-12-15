@@ -922,6 +922,7 @@
       "stop": "Stop",
       "stopped": "Fault stopped.",
       "effect": "Effect {p}% · Started by {by}"
-    }
+    },
+    "view3d": "View in 3D"
   }
 }

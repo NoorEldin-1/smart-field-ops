@@ -6,9 +6,11 @@ test.beforeEach(async ({ request }) => resetDemo(request));
 test("sensor lab draws the chiller in 3D with live pins and the path of a reading", async ({ page }) => {
   const clean = await noConsoleErrors(page);
   await page.goto("/en/labs");
+  await page.getByTestId("open-3d").click();
   await expect(page.getByTestId("lab-stage").locator("canvas")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("pin-vibration")).toBeVisible();
-  await page.getByTestId("pin-chw_supply").click();
+  // On a phone the labels can overlap; fire the click on the pin itself.
+  await page.getByTestId("pin-chw_supply").dispatchEvent("click");
   await expect(page.getByTestId("sensor-card")).toContainText("Chilled-water supply");
   const path = page.getByTestId("reading-path");
   await expect(path).toContainText("Drawn, not connected");

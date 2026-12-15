@@ -21,21 +21,16 @@ const LabCanvas = dynamic(() => import("../lab3d/LabCanvas"), {
 
 const MODELLED = ["CHILLER", "CRAC", "AHU", "PUMP"];
 
-/** three.js is heavy: start it once the page is idle or the user touches it, so the first paint stays fast. */
-function useWhenIdle(ms = 2500) {
+/** three.js is heavy: it starts on the first touch of the page or the "View in 3D" button, never on its own. */
+function useOnFirstTouch() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const go = () => setReady(true);
-    const id = "requestIdleCallback" in window ? window.requestIdleCallback(go, { timeout: ms }) : setTimeout(go, ms);
     const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
     events.forEach((e) => addEventListener(e, go, { once: true, passive: true }));
-    return () => {
-      if ("cancelIdleCallback" in window) window.cancelIdleCallback(id as number);
-      clearTimeout(id as number);
-      events.forEach((e) => removeEventListener(e, go));
-    };
-  }, [ms]);
-  return ready;
+    return () => events.forEach((e) => removeEventListener(e, go));
+  }, []);
+  return [ready, () => setReady(true)] as const;
 }
 
 function ReadingPath({ asset, sensor, alert }: { asset: AssetDto; sensor: SensorDto; alert?: AlertCardDto }) {
@@ -89,7 +84,7 @@ function SensorLab() {
   const { data: alerts } = useSWR<AlertCardDto[]>("/alerts?state=active");
   const [tag, setTag] = useState("KDC-CH-01");
   const [signal, setSignal] = useState<string | null>(null);
-  const show3d = useWhenIdle();
+  const [show3d, start3d] = useOnFirstTouch();
   if (!assets) return <SkeletonRows n={4} />;
   const list = assets.filter((a) => MODELLED.includes(a.type)).sort((a, b) => a.tag.localeCompare(b.tag));
   const asset = list.find((a) => a.tag === tag) ?? list[0];
@@ -126,7 +121,13 @@ function SensorLab() {
             />
           </div>
           <div className="lab-stage" data-testid="lab-stage">
-            {show3d ? <LabCanvas type={asset.type} sensors={asset.sensors} selected={sensor.signal} onSelect={setSignal} names={name} gatewayLabel={t("gateway")} /> : <div className="lab-loading" />}
+            {show3d ? <LabCanvas type={asset.type} sensors={asset.sensors} selected={sensor.signal} onSelect={setSignal} names={name} gatewayLabel={t("gateway")} /> : (
+              <div className="lab-loading lab-start">
+                <button className="btn" onClick={start3d} data-testid="open-3d">
+                  {t("view3d")}
+                </button>
+              </div>
+            )}
             <span className="small muted lab-hint">{t("hint")}</span>
           </div>
         </div>

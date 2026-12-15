@@ -77,3 +77,4 @@ html,body{overflow-x:clip}
   .tools .pill>span,.tools .kbd,.hide-sm{display:none}
   .tools .pill{padding:8px 10px}
 }
+.lab-start{display:grid;place-items:center}
